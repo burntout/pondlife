@@ -9,6 +9,10 @@ class Snapshot:
     source: str = ""  # what links in the score call the text
     _edits: list[tuple[int, int, int]] = field(default_factory=list)
 
+    @property
+    def edit_count(self) -> int:
+        return len(self._edits)
+
     def record(self, offset: int, removed: int, added: int) -> None:
         """Note that characters at `offset` were replaced, in order of editing."""
         self._edits.append((offset, removed, added))
