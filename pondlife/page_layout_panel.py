@@ -9,6 +9,7 @@ from .page_layout import LANDSCAPE, PORTRAIT, PageLayout
 
 STAFF_SIZES = (11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 30)
 LINES_PER_PAGE = range(1, 21)
+BARS_PER_LINE = range(1, 17)
 
 
 class _ChoiceRow(Adw.ComboRow):
@@ -64,6 +65,11 @@ class PageLayoutPanel(Gtk.Box):
                 _("Lines per Page"), _numbers(LINES_PER_PAGE),
                 lambda value: change("lines_per_page", value),
                 subtitle=_("Lines overlap if there are too many")),
+            "bars_per_line": _ChoiceRow(
+                _("Bars per Line"), _numbers(BARS_PER_LINE),
+                lambda value: change("bars_per_line", value),
+                # Translators: \break is code, and stays as it is
+                subtitle=_("Replaces the \\break commands in the code")),
         }
         self._group = Adw.PreferencesGroup(
             title=_("Page Layout"),
@@ -94,6 +100,7 @@ class PageLayoutPanel(Gtk.Box):
         orientation.show(layout.orientation or PORTRAIT)
         self._rows["staff_size"].show(layout.staff_size)
         self._rows["lines_per_page"].show(layout.lines_per_page)
+        self._rows["bars_per_line"].show(layout.bars_per_line)
 
     def focus(self) -> None:
         self._rows["orientation"].grab_focus()

@@ -16,6 +16,54 @@ _PAPER_SIZE = re.compile(
     r'(?P<before>\(\s*set-(?:default-)?paper-size\s+")(?P<name>[^"]*)"'
     r"(?P<turned>\s+'landscape)?\s*\)")
 _STAFF_SIZE = re.compile(r"\(\s*set-global-staff-size\s+(?P<value>[0-9.]+)\s*\)")
+_BARS_PER_LINE = re.compile(r"\(\s*bars-per-line\s+(?P<value>[0-9]+)\s*\)")
+
+# LilyPond has no setting for this. Permissions are changed one step late, once
+# LilyPond's own rules have had their say. It fails if the first or the last column of
+# a score loses its permission, so those two are never changed.
+_BARS_FIRST = "% Bars per line, set by PondLife: start"
+_BARS_LAST = "% Bars per line, set by PondLife: end"
+_BARS_CODE = _BARS_FIRST + r"""
+% This decides every line break, except where a \pageBreak or a cadenza is.
+% Other \break commands have no effect. A line is longer if a note or a beam
+% crosses the bar line where it would end.
+#(define (bars-per-line count)
+   (lambda (context)
+     (let ((bars 0) (first #t) (last-start #f) (column #f) (action #f))
+       (define (get name) (ly:context-property context name #f))
+       (make-engraver
+        (acknowledgers
+         ((paper-column-interface engraver grob source-engraver)
+          (if (eq? #t (ly:grob-property grob 'non-musical))
+              (let* ((now (ly:moment-main (ly:context-current-moment context)))
+                     (position (get 'measurePosition))
+                     (start (and (get 'timing)
+                                 (ly:moment? position)
+                                 (zero? (ly:moment-main position))
+                                 (not (equal? now last-start)))))
+                (if start (set! last-start now))
+                ;; An upbeat does not count as a bar.
+                (cond ((and first (not start)) (set! bars -1))
+                      ((and start (not first)) (set! bars (1+ bars))))
+                (set! action
+                      (cond ((or first (< count 1) (not (get 'timing))) #f)
+                            ((and start (>= bars count)) 'break)
+                            (else 'forbid)))
+                (set! column grob)
+                (set! first #f)))))
+        ((start-translation-timestep engraver)
+         (if column
+             (cond ((eq? 'force (ly:grob-property column 'page-break-permission))
+                    (set! bars 0))
+                   ((eq? action 'forbid)
+                    (ly:grob-set-property! column 'line-break-permission '()))
+                   ((and (eq? action 'break)
+                         (symbol? (ly:grob-property column 'line-break-permission)))
+                    (ly:grob-set-property! column 'line-break-permission 'force)
+                    (set! bars 0))))
+         (set! column #f))))))
+\layout { \context { \Score \consists #(bars-per-line COUNT) } }
+""" + _BARS_LAST
 
 
 @dataclass(frozen=True)
@@ -34,6 +82,7 @@ class PageLayout:
     # None stands for LilyPond's own choice from here on.
     staff_size: float | None = None
     lines_per_page: int | None = None
+    bars_per_line: int | None = None
 
 
 def read(text: str) -> PageLayout | None:
@@ -46,6 +95,7 @@ def read(text: str) -> PageLayout | None:
         orientation=score.orientation(),
         staff_size=score.staff_size(),
         lines_per_page=score.lines_per_page(),
+        bars_per_line=score.bars_per_line(),
     )
 
 
@@ -171,6 +221,31 @@ class _Score:
             edits.append(self._add_to_paper(code))
         return edits
 
+    # --- Bars per line ----------------------------------------------------
+
+    def _bar_counts(self) -> list[tuple[Expression, re.Match]]:
+        return [(item, match) for item in self.structure.expressions
+                if (match := _BARS_PER_LINE.fullmatch(item.code))]
+
+    def bars_per_line(self) -> int | None:
+        for _item, match in self._bar_counts():
+            return int(match["value"]) or None
+        return None
+
+    def set_bars_per_line(self, value: int | None) -> list[Edit]:
+        counts = self._bar_counts()
+        if value is None:
+            start = self.text.find(_BARS_FIRST)
+            end = self.text.find(_BARS_LAST, start)
+            if (0 <= start < end and len(counts) == 1
+                    and start < counts[0][0].start < end):
+                return [self._remove(
+                    Expression(start, end + len(_BARS_LAST), "", None))]
+            value = 0  # someone has rearranged the code, so only turn it off
+        elif not counts:
+            return [self._add_before_music(_BARS_CODE.replace("COUNT", str(value)))]
+        return [self._replace_value(item, match, str(value)) for item, match in counts]
+
     # --- Finding and adding code ------------------------------------------
 
     def _assignments(self, name: str) -> list[tuple[Expression, str]]:
@@ -228,6 +303,22 @@ class _Score:
         if line_end is None:
             return Edit(end, end, f"\n\n{code}\n")
         return Edit(line_end, line_end, f"\n\n{code}")
+
+    def _add_before_music(self, code: str) -> Edit:
+        """Add long code just before the music starts, or else where the file starts."""
+        top = [item for item in (*self.structure.blocks, *self.structure.expressions,
+                                 *self.structure.commands)
+               if item.parent is None]
+        end = max((item.end for item in top if item.end <= self.first_music), default=0)
+        starts = [block.start for block in self.structure.blocks
+                  if block.start == self.first_music
+                  and block.name in ("\\book", "\\bookpart", "\\score")]
+        line_end = self._free_line_end(end) if end else None
+        # Anything in between might be music without braces, such as a variable.
+        if (starts and line_end is not None
+                and not self.structure.code[end:self.first_music].strip()):
+            return Edit(line_end, line_end, f"\n\n{code}")
+        return self._add_outside(code)
 
     @staticmethod
     def _replace_value(item: Expression, match: re.Match, value: str) -> Edit:

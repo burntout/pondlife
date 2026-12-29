@@ -14,7 +14,8 @@ _TOKEN = re.compile(
     r"|(?P<end>\#\})|(?P<scheme>[#$])|(?P<brace>[{}])", re.DOTALL)
 _SCHEME_START = re.compile(r"@?[`',]*")
 _SCHEME_TOKEN = re.compile(
-    rf"{_STRING}|;[^\n]*|\#\|.*?\|\#|\#!.*?!\#|\#\\.[\w-]*|(?P<music>\#\{{)|(?P<paren>[()])",
+    rf"{_STRING}|;[^\n]*|\#\|.*?\|\#|\#!.*?!\#|\#\\.[\w-]*"
+    r"|(?P<music>\#\{)|(?P<paren>[()])",
     re.DOTALL)
 _SCHEME_ATOM = re.compile(rf"{_STRING}|\#\\.[\w-]*|[^\s(){{}}\"]*", re.DOTALL)
 
