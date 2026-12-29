@@ -27,7 +27,10 @@ class Window(Adw.ApplicationWindow):
         super().__init__(application=app, default_width=1200, default_height=800)
         self.source_file = GtkSource.File()
         self._timer = 0
+        self._monitor = None
+        self._disk_tag = None  # version of the file that the buffer is based on
         self._loading = False
+        self._saving = False
         self._has_score = False
         self._diagnostics: list[Diagnostic] = []
         self._engraver = Engraver(self._on_engraved)
@@ -71,12 +74,17 @@ class Window(Adw.ApplicationWindow):
         self.spinner = Gtk.Spinner(tooltip_text="Engraving")
         header.pack_end(self.spinner)
 
+        self.banner = Adw.Banner(title="The file has changed on disk",
+                                 button_label="Reload")
+        self.banner.connect("button-clicked", lambda *_: self.load(self.location))
+
         paned = Gtk.Paned(position=560, shrink_start_child=False,
                           shrink_end_child=False,
                           start_child=self._build_editor(),
                           end_child=self._build_preview())
         toolbar_view = Adw.ToolbarView(content=paned)
         toolbar_view.add_top_bar(header)
+        toolbar_view.add_top_bar(self.banner)
         self.toasts = Adw.ToastOverlay(child=toolbar_view)
         self.set_content(self.toasts)
 
@@ -321,6 +329,8 @@ class Window(Adw.ApplicationWindow):
         self._stop_timer()
         self._engraver.cancel()
         source = GtkSource.File(location=file)
+        cursor_line = self.buffer.get_iter_at_mark(self.buffer.get_insert()).get_line()
+        reloading = bool(self.location and self.location.equal(file))
 
         def loaded(loader, result):
             self._loading = False
@@ -331,10 +341,14 @@ class Window(Adw.ApplicationWindow):
                 self._error(f"Could Not Open “{file.get_basename()}”", error)
                 return
             self.source_file = source
-            self._has_score = False
-            self.preview.get_vadjustment().set_value(0)
-            self.buffer.place_cursor(self.buffer.get_start_iter())
+            if not reloading:
+                self._has_score = False
+                self.preview.get_vadjustment().set_value(0)
+            _, position = self.buffer.get_iter_at_line(cursor_line if reloading else 0)
+            self.buffer.place_cursor(position)
             self.buffer.set_modified(False)
+            self.banner.set_revealed(False)
+            self._watch_file()
             self._sync_title()
             self.render()
 
@@ -359,24 +373,84 @@ class Window(Adw.ApplicationWindow):
         dialog.set_initial_name(self.file_name)
         dialog.save(self, None, chosen)
 
-    def _write(self, target: Gio.File, then=None) -> None:
+    def _write(self, target: Gio.File, then=None, overwrite: bool = False) -> None:
         moved = not (self.location and self.location.equal(target))
         saver = GtkSource.FileSaver.new_with_target(
             self.buffer, self.source_file, target)
+        if overwrite:
+            saver.set_flags(GtkSource.FileSaverFlags.IGNORE_MODIFICATION_TIME)
 
         def saved(saver, result):
+            self._saving = False
             try:
                 saver.save_finish(result)
             except GLib.Error as error:
-                self._error(f"Could Not Save “{target.get_basename()}”", error)
+                if error.matches(GtkSource.file_saver_error_quark(),
+                                 GtkSource.FileSaverError.EXTERNALLY_MODIFIED):
+                    self._confirm_overwrite(target, then)
+                else:
+                    self._error(f"Could Not Save “{target.get_basename()}”", error)
                 return
+            self.banner.set_revealed(False)
+            self._watch_file()
             self._sync_title()
             if then:
                 then()
             elif moved:
                 self.render()  # \include now resolves from another folder
 
+        self._saving = True
         saver.save_async(GLib.PRIORITY_DEFAULT, None, None, None, saved)
+
+    def _confirm_overwrite(self, target: Gio.File, then) -> None:
+        dialog = Adw.AlertDialog(
+            heading="Overwrite Newer Version?",
+            body=f"“{target.get_basename()}” was changed by another program. "
+                 "Saving will discard those changes.")
+        dialog.add_response("cancel", "_Cancel")
+        dialog.add_response("overwrite", "_Overwrite")
+        dialog.set_response_appearance("overwrite",
+                                       Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.connect("response", lambda _d, response: response == "overwrite"
+                       and self._write(target, then, overwrite=True))
+        dialog.present(self)
+
+    def _watch_file(self) -> None:
+        """Follow edits that other programs make to the open file."""
+        self._disk_tag = self._read_disk_tag()
+        if self._monitor:
+            self._monitor.cancel()
+        try:
+            self._monitor = self.location.monitor_file(
+                Gio.FileMonitorFlags.WATCH_MOVES, None)
+        except GLib.Error:
+            self._monitor = None  # e.g. a remote location without support
+            return
+        self._monitor.connect("changed", self._on_file_event)
+
+    def _read_disk_tag(self) -> str | None:
+        # GtkSourceFile compares whole seconds and so misses a second write that
+        # closely follows the first. The entity tag includes microseconds.
+        try:
+            info = self.location.query_info(
+                Gio.FILE_ATTRIBUTE_ETAG_VALUE, Gio.FileQueryInfoFlags.NONE, None)
+        except GLib.Error:
+            return None  # deleted; an editor may be about to replace it
+        return info.get_etag()
+
+    def _on_file_event(self, _monitor, _file, _other, event) -> None:
+        if event not in (Gio.FileMonitorEvent.CHANGES_DONE_HINT,
+                         Gio.FileMonitorEvent.RENAMED,
+                         Gio.FileMonitorEvent.MOVED_IN):
+            return
+        if self._loading or self._saving:
+            return
+        if self._read_disk_tag() in (None, self._disk_tag):
+            return
+        if self.buffer.get_modified():
+            self.banner.set_revealed(True)
+        else:
+            self.load(self.location)
 
     # --- Closing ----------------------------------------------------------
 
@@ -408,4 +482,6 @@ class Window(Adw.ApplicationWindow):
     def _dispose(self) -> None:
         self._stop_timer()
         self._engraver.cancel()
+        if self._monitor:
+            self._monitor.cancel()
         Adw.StyleManager.get_default().disconnect(self._style_handler)
