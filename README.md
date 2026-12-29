@@ -37,6 +37,10 @@ with chord names, repeat endings and a coda. It needs no other files:
   comes from an included file is not highlighted; PondLife names the file instead.
   Stems and bar lines are not linked to code, and for unusual syntax the highlight
   can start in the right place but be too short or too long.
+- Select code to highlight its symbols in the score, which scrolls to them if none is
+  in view. A symbol counts even if only part of its code is selected, and music that is
+  written once but played twice is highlighted in both places. To highlight the music
+  of a variable, select the notes in its definition, not its name.
 - Relative `\include` paths resolve from the open file's folder. Press F5 after
   changing an included file.
 - The print button prints the score, on A4 unless you choose another paper size in
