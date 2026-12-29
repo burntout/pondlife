@@ -1,7 +1,11 @@
+from pathlib import Path
+
 from gi.repository import Adw, Gio, GLib, GtkSource
 
 from . import APP_ID, __version__
 from .window import Window
+
+DATA = Path(__file__).parent / "data"
 
 ACCELS = {
     "app.new": ["<Control>n"],
@@ -23,6 +27,7 @@ class Application(Adw.Application):
     def do_startup(self):
         Adw.Application.do_startup(self)
         GtkSource.init()
+        GtkSource.LanguageManager.get_default().append_search_path(str(DATA))
         for name, handler in {
             "new": lambda *_: Window(self).present(),
             "about": self._about,
