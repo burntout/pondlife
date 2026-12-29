@@ -4,6 +4,7 @@ import os
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource, Pango
 
+from .accessible import set_accessible_name
 from .diagnostics import Diagnostic
 from .engraver import Engraver, Result
 from .links import Link
@@ -150,6 +151,7 @@ class Window(Adw.ApplicationWindow):
             smart_backspace=True, wrap_mode=Gtk.WrapMode.WORD_CHAR,
             top_margin=6, bottom_margin=6, left_margin=6, right_margin=6,
         )
+        set_accessible_name(self.view, "LilyPond Code")
         for severity, icon in (("error", "dialog-error-symbolic"),
                                ("warning", "dialog-warning-symbolic")):
             attributes = GtkSource.MarkAttributes(icon_name=icon)
@@ -157,6 +159,7 @@ class Window(Adw.ApplicationWindow):
             self.view.set_mark_attributes(severity, attributes, 0)
 
         self.problems = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        set_accessible_name(self.problems, "Problems")
         self.problems.connect("row-activated", self._on_problem_activated)
         problem_scroller = Gtk.ScrolledWindow(
             child=self.problems, propagate_natural_height=True,
