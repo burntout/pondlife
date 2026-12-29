@@ -1,12 +1,13 @@
 """A scrolling, zoomable view of engraved PDF pages."""
 
 import cairo
-from gi.repository import Gdk, GLib, Gtk, Poppler
+from gi.repository import Gdk, GLib, GObject, Gtk, Poppler
 
-from .links import Link, read_links
+from .links import Link, link_at, read_links
 
 MARGIN = 18
 SPACING = 18
+CLICK_TOLERANCE = 4  # pixels
 MIN_ZOOM, MAX_ZOOM = 0.25, 5.0
 
 
@@ -63,6 +64,10 @@ class _Page(Gtk.DrawingArea):
 
 
 class ScorePreview(Gtk.ScrolledWindow):
+    @GObject.Signal(arg_types=(object,))
+    def clicked(self, link: Link | None) -> None:
+        """The score was clicked, on the symbol with this link or on none."""
+
     def __init__(self):
         super().__init__(hexpand=True, vexpand=True)
         self._documents = []  # keeps the PDF data behind the pages alive
@@ -125,6 +130,7 @@ class ScorePreview(Gtk.ScrolledWindow):
         self._links = [read_links(page) for page in self._pages]
         while len(self._widgets) < len(self._pages):
             widget = _Page()
+            self._add_pointer(widget)
             self._widgets.append(widget)
             self._box.append(widget)
         while len(self._widgets) > len(self._pages):
@@ -145,6 +151,25 @@ class ScorePreview(Gtk.ScrolledWindow):
         widest = max(page.get_size()[0] for page in self._pages)
         available = self.get_hadjustment().get_page_size() - 2 * MARGIN
         return min(MAX_ZOOM, max(MIN_ZOOM, available / widest))
+
+    def _add_pointer(self, widget: _Page) -> None:
+        # Acts on release, so that dragging to scroll a touch screen is no click.
+        click = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY)
+        click.connect("released", lambda gesture, _presses, x, y: self.emit(
+            "clicked", self._link_at(gesture.get_widget(), x, y)))
+        widget.add_controller(click)
+        motion = Gtk.EventControllerMotion()
+        motion.connect("motion", self._on_motion)
+        widget.add_controller(motion)
+
+    def _link_at(self, widget: _Page, x: float, y: float) -> Link | None:
+        links = self._links[self._widgets.index(widget)]
+        zoom = widget.zoom
+        return link_at(links, x / zoom, y / zoom, CLICK_TOLERANCE / zoom)
+
+    def _on_motion(self, controller, x: float, y: float) -> None:
+        widget = controller.get_widget()
+        widget.set_cursor_from_name("pointer" if self._link_at(widget, x, y) else None)
 
     def _on_scroll(self, controller, _dx, dy) -> bool:
         if not controller.get_current_event_state() & Gdk.ModifierType.CONTROL_MASK:
