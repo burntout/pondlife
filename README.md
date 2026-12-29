@@ -27,6 +27,7 @@ application grid, or run `pondlife file.ly`.
   you have unsaved edits.
 - Relative `\include` paths resolve from the open file's folder. Press F5 after
   changing an included file.
+- Press F1 for a list of the major LilyPond syntax, with an example of each.
 
 **Opening a file runs it.** LilyPond files can contain Scheme code that has full
 access to your account, and LilyPond 2.24 has no safe mode. Do not open files from
@@ -36,6 +37,7 @@ sources you do not trust.
 | --- | --- |
 | Ctrl+N, Ctrl+O | New window, open |
 | Ctrl+S, Ctrl+Shift+S | Save, save as |
+| F1 | Show or hide the syntax help |
 | F5 | Refresh the score |
 | Ctrl+plus, Ctrl+minus, Ctrl+0 | Zoom in, zoom out, fit width |
 
