@@ -76,8 +76,8 @@ class Window(Adw.ApplicationWindow):
     def _add_actions(self) -> None:
         for name, handler in {
             "open": self._choose_open,
-            "save": self.save,
-            "save-as": self.save_as,
+            "save": lambda: self.save(),
+            "save-as": lambda: self.save_as(),
         }.items():
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda *_, run=handler: run())
@@ -169,25 +169,25 @@ class Window(Adw.ApplicationWindow):
         GtkSource.FileLoader(buffer=self.buffer, file=source).load_async(
             GLib.PRIORITY_DEFAULT, None, None, None, loaded)
 
-    def save(self) -> None:
+    def save(self, then=None) -> None:
         if self.location:
-            self._write(self.location)
+            self._write(self.location, then)
         else:
-            self.save_as()
+            self.save_as(then)
 
-    def save_as(self) -> None:
+    def save_as(self, then=None) -> None:
         def chosen(dialog, result):
             try:
                 file = dialog.save_finish(result)
             except GLib.Error:
                 return  # dismissed
-            self._write(file)
+            self._write(file, then)
 
         dialog = self._dialog("Save As")
         dialog.set_initial_name(self.file_name)
         dialog.save(self, None, chosen)
 
-    def _write(self, target: Gio.File) -> None:
+    def _write(self, target: Gio.File, then=None) -> None:
         saver = GtkSource.FileSaver.new_with_target(
             self.buffer, self.source_file, target)
 
@@ -198,11 +198,37 @@ class Window(Adw.ApplicationWindow):
                 self._error(f"Could Not Save “{target.get_basename()}”", error)
                 return
             self._sync_title()
+            if then:
+                then()
 
         saver.save_async(GLib.PRIORITY_DEFAULT, None, None, None, saved)
 
     # --- Closing ----------------------------------------------------------
 
     def _on_close_request(self, *_args) -> bool:
+        if not self.buffer.get_modified():
+            self._dispose()
+            return Gdk.EVENT_PROPAGATE
+        dialog = Adw.AlertDialog(
+            heading="Save Changes?",
+            body=f"“{self.file_name}” has unsaved changes. "
+                 "Changes which are not saved will be permanently lost.")
+        dialog.add_response("cancel", "_Cancel")
+        dialog.add_response("discard", "_Discard")
+        dialog.add_response("save", "_Save")
+        dialog.set_response_appearance("discard", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_response_appearance("save", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("save")
+        dialog.connect("response", self._on_close_response)
+        dialog.present(self)
+        return Gdk.EVENT_STOP
+
+    def _on_close_response(self, _dialog, response: str) -> None:
+        if response == "discard":
+            self._dispose()
+            self.destroy()
+        elif response == "save":
+            self.save(then=self.close)
+
+    def _dispose(self) -> None:
         Adw.StyleManager.get_default().disconnect(self._style_handler)
-        return Gdk.EVENT_PROPAGATE

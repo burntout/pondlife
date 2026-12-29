@@ -53,7 +53,7 @@ class Application(Adw.Application):
         window.present()
 
     def _quit(self, *_args):
-        # close() rather than quit(), so that each window can clean up.
+        # close() rather than quit(), so that each window can ask about changes.
         for window in self.get_windows():
             window.close()
 
