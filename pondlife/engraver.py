@@ -7,7 +7,7 @@ import signal
 import stat
 import subprocess
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -23,6 +23,8 @@ class Result:
     pdfs: list[bytes] = field(default_factory=list)
     diagnostics: list[Diagnostic] = field(default_factory=list)
     log: str = ""
+    # Folders outside the sandbox that the score tried to include files from.
+    blocked: list[str] = field(default_factory=list)
 
 
 def _output_order(path: Path) -> list:
@@ -63,6 +65,7 @@ class Engraver:
         self._watch = 0
         self._workdir: str | None = None
         self._folder: str | None = None
+        self._readable: list[str] = []
 
     @staticmethod
     def missing_program() -> str | None:
@@ -73,7 +76,9 @@ class Engraver:
         # without the user noticing.
         return None if sandbox.available() else "bubblewrap"
 
-    def start(self, text: str, name: str, folder: str | None) -> None:
+    def start(self, text: str, name: str, folder: str | None,
+              allowed: Iterable[str] = ()) -> None:
+        """Engrave `text`. It can read `folder` and the `allowed` folders."""
         self.cancel()
         # The text goes to a scratch copy, so previewing never writes to the
         # user's file or leaves output beside it. -I keeps relative \include
@@ -91,8 +96,8 @@ class Engraver:
         if folder:
             command += ["-I", folder]
         command += ["-o", str(work / "out" / "score"), str(source)]
-        command = sandbox.wrap(command, work / "in", work / "out",
-                               [folder] if folder else [])
+        self._readable = [*([folder] if folder else []), *allowed]
+        command = sandbox.wrap(command, work / "in", work / "out", self._readable)
         try:
             with open(work / "log", "wb") as log:
                 self._process = subprocess.Popen(
@@ -132,6 +137,7 @@ class Engraver:
         self._process.returncode = os.waitstatus_to_exitcode(status)
         ok = self._process.returncode == 0
         log = (work / "log").read_text(encoding="utf-8", errors="replace")
+        blocked = sandbox.blocked_folders(log, self._readable, work)
         # Name files as the user knows them, not by their scratch location.
         for prefix in (str(work / "in"), self._folder):
             if prefix:
@@ -146,7 +152,7 @@ class Engraver:
             last = (log.strip().splitlines() or ["no output"])[-1]
             what = "The sandbox" if last.startswith("bwrap: ") else "LilyPond"
             found.append(Diagnostic("error", f"{what} failed: {last}"))
-        self._on_done(Result(ok, pdfs, found, log))
+        self._on_done(Result(ok, pdfs, found, log, blocked))
 
     def _cleanup(self) -> None:
         shutil.rmtree(self._workdir, ignore_errors=True)
