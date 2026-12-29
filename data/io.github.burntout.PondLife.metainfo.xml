@@ -13,6 +13,7 @@
     <ul>
       <li>Click a symbol in the score to find its code, or select code to highlight it in the score</li>
       <li>Look up the major LilyPond syntax, with examples to copy</li>
+      <li>Set the page layout: orientation, staff size, lines per page and bars per line</li>
       <li>Print the score</li>
       <li>Open files from other people more safely, because LilyPond runs in a sandbox</li>
     </ul>
@@ -34,9 +35,24 @@
       <caption>A search, with the match marked in the code and in the score</caption>
       <image>https://raw.githubusercontent.com/burntout/pondlife/main/docs/screenshots/find.png</image>
     </screenshot>
+    <screenshot>
+      <caption>The page layout panel, with a landscape page and four bars per line</caption>
+      <image>https://raw.githubusercontent.com/burntout/pondlife/main/docs/screenshots/page-layout.png</image>
+    </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.8.0" date="2026-12-29">
+      <description>
+        <p>A page layout panel changes these settings in the score’s code:</p>
+        <ul>
+          <li>Portrait or landscape</li>
+          <li>Staff size</li>
+          <li>Lines per page</li>
+          <li>Bars per line</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-12-29">
       <description>
         <p>PondLife now follows the GNOME guidelines more closely:</p>

@@ -78,6 +78,61 @@ msgstr ""
 msgid "{position} of {total}"
 msgstr ""
 
+#: pondlife/page_layout_panel.py
+msgid "Automatic"
+msgstr ""
+
+#: pondlife/page_layout_panel.py
+msgid "Orientation"
+msgstr ""
+
+#: pondlife/page_layout_panel.py
+msgid "Portrait"
+msgstr ""
+
+#: pondlife/page_layout_panel.py
+msgid "Landscape"
+msgstr ""
+
+#: pondlife/page_layout_panel.py
+msgid "Staff Size"
+msgstr ""
+
+#: pondlife/page_layout_panel.py
+msgid "Lines per Page"
+msgstr ""
+
+#: pondlife/page_layout_panel.py
+msgid "Bars per Line"
+msgstr ""
+
+#: pondlife/page_layout_panel.py pondlife/window.py
+msgid "Page Layout"
+msgstr ""
+
+#: pondlife/page_layout_panel.py
+msgid "These settings are part of the score’s code."
+msgstr ""
+
+#: pondlife/page_layout_panel.py
+msgid "If lines overlap or bars run off the page, reduce the staff size."
+msgstr ""
+
+#. Translators: \\break is code, and stays as it is
+#: pondlife/page_layout_panel.py
+msgid "Bars per line replaces the \\break commands in the code."
+msgstr ""
+
+#: pondlife/page_layout_panel.py
+msgid ""
+"The code has an unmatched bracket or quote. Correct it to change the page "
+"layout."
+msgstr ""
+
+#: pondlife/page_layout_panel.py
+msgid "The code sets a paper size of its own"
+msgstr ""
+
 #: pondlife/preview.py pondlife/shortcuts.py
 msgid "Score"
 msgstr ""
@@ -97,6 +152,10 @@ msgstr ""
 
 #: pondlife/shortcuts.py
 msgid "Show or Hide the Syntax Help"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Show or Hide the Page Layout"
 msgstr ""
 
 #: pondlife/shortcuts.py pondlife/window.py
@@ -572,6 +631,10 @@ msgid "Find and R_eplace…"
 msgstr ""
 
 #: pondlife/window.py
+msgid "Page _Layout"
+msgstr ""
+
+#: pondlife/window.py
 msgid "_Syntax Help"
 msgstr ""
 
@@ -815,6 +878,12 @@ msgid "Look up the major LilyPond syntax, with examples to copy"
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
+msgid ""
+"Set the page layout: orientation, staff size, lines per page and bars per "
+"line"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
 msgid "Print the score"
 msgstr ""
 
@@ -833,6 +902,30 @@ msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
 msgid "A search, with the match marked in the code and in the score"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "The page layout panel, with a landscape page and four bars per line"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "A page layout panel changes these settings in the score’s code:"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Portrait or landscape"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Staff size"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Lines per page"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Bars per line"
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml

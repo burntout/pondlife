@@ -12,11 +12,16 @@ Find and replace (Ctrl+F, Ctrl+H) also shows each match in the score:
 
 ![A search for a note, with the match marked in the code and in the score.](docs/screenshots/find.png)
 
+The page layout panel (Ctrl+Shift+P) turns the page, and sets the size and number of its
+lines:
+
+![The page layout panel beside a score on a landscape page, with four bars on each line.](docs/screenshots/page-layout.png)
+
 ## Install
 
 Needs Debian 13 (trixie) or later: GTK 4.14 and libadwaita 1.5 are the minimum.
 
-    sudo apt install ./pondlife_0.7.0_all.deb
+    sudo apt install ./pondlife_0.8.0_all.deb
 
 `apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
@@ -24,7 +29,7 @@ application grid, or run `pondlife file.ly`.
 To install it for one user only, install the packages listed under
 [Run from source](#run-from-source), then run this from a copy of the repository:
 
-    packaging/install-user.sh pondlife_0.7.0_all.deb
+    packaging/install-user.sh pondlife_0.8.0_all.deb
 
 ## Run from source
 
