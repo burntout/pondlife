@@ -29,6 +29,10 @@ GROUPS = [
         ("Move to the Next Pane", "<Control>Tab"),
     ]),
     ("Score", [
+        ("Previous or Next Symbol", "Left Right"),
+        ("Symbol Above or Below", "Up Down"),
+        ("First or Last Symbol", "Home End"),
+        ("Go to the Code of the Symbol", "Return"),
         ("Refresh", "F5 <Control>r"),
         ("Zoom In", "<Control>plus"),
         ("Zoom Out", "<Control>minus"),

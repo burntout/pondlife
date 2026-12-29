@@ -4,7 +4,7 @@ import os
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource, Pango
 
-from .accessible import set_accessible_name
+from .accessible import set_accessible_description, set_accessible_name
 from .diagnostics import Diagnostic
 from .engraver import Engraver, Result
 from .find_bar import FindBar
@@ -190,6 +190,8 @@ class Window(Adw.ApplicationWindow):
     def _build_preview(self) -> Gtk.Widget:
         self.preview = ScorePreview()
         self.preview.connect("clicked", self._on_score_clicked)
+        self.preview.connect("moved", self._on_score_moved)
+        self.preview.connect("chosen", self._on_symbol_chosen)
         self.placeholder = Adw.StatusPage()
         self.stack = Gtk.Stack(width_request=280)
         self.stack.add_named(self.placeholder, "placeholder")
@@ -406,22 +408,43 @@ class Window(Adw.ApplicationWindow):
 
     # --- From the score to the code ---------------------------------------
 
+    def _code_of(self, link: Link) -> tuple[tuple[int, int] | None, str]:
+        """Where the code of a symbol is now, or else a reason why it is not there."""
+        if link.file != self._shown.source:
+            name = GLib.filename_display_basename(link.file)
+            return None, f"This comes from another file, “{name}”"
+        start = offset_of(self._shown.text, link.line, link.character)
+        if start is None:
+            return None, "This symbol has no code"  # the score made up the link
+        span = self._shown.current_span(*symbol_span(self._shown.text, start))
+        return span, "" if span else "The code for this symbol has been deleted"
+
     def _on_score_clicked(self, _preview, link: Link | None) -> None:
         self._clear_highlight()
         if link is None:
             return
-        if link.file != self._shown.source:
-            name = GLib.filename_display_basename(link.file)
-            self._toast(f"This comes from another file, “{name}”")
-            return
-        start = offset_of(self._shown.text, link.line, link.character)
-        if start is None:
-            return  # a link that the score itself made up
-        span = self._shown.current_span(*symbol_span(self._shown.text, start))
+        span, problem = self._code_of(link)
         if span:
             self._highlight(*span)
         else:
-            self._toast("The code for this symbol has been deleted")
+            self._toast(problem)
+
+    def _on_symbol_chosen(self, preview, link: Link) -> None:
+        """Go to the code, since a highlight alone is no use without seeing it."""
+        self._on_score_clicked(preview, link)
+        span, _ = self._code_of(link)
+        if span:
+            self.buffer.place_cursor(self.buffer.get_iter_at_offset(span[0]))
+            self.view.grab_focus()
+
+    def _on_score_moved(self, preview, link: Link) -> None:
+        """Read out the code, which is all that is known about a symbol."""
+        span, description = self._code_of(link)
+        if span:
+            start, end = map(self.buffer.get_iter_at_offset, span)
+            code = self.buffer.get_text(start, end, True)
+            description = f"{code}, line {start.get_line() + 1}"
+        preview.announce(description, Gtk.AccessibleAnnouncementPriority.MEDIUM)
 
     def _highlight(self, start: int, end: int) -> None:
         # Above the syntax colours, which GtkSourceView adds as it needs them.
@@ -453,6 +476,10 @@ class Window(Adw.ApplicationWindow):
         symbols = self._symbols.symbols_in(
             *(position.get_offset() for position in bounds)) if bounds else []
         self.preview.highlight(symbols)
+        count = len(symbols)
+        set_accessible_description(
+            self.preview, f"{count} highlighted symbol" + ("s" if count > 1 else "")
+            if count else "")
         if self._selection_moved:
             self._selection_moved = False
             self.preview.reveal(symbols)
