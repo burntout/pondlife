@@ -84,6 +84,6 @@ def test_new_request_replaces_running_one():
     results = engrave((endless, "a.ly", None), (GOOD, "a.ly", None))
     assert len(results) == 1 and results[0].ok
     listing = subprocess.run(
-        ["pgrep", "-x", "-P", str(os.getpid()), "lilypond"], capture_output=True
+        ["pgrep", "-x", "-P", str(os.getpid()), "bwrap"], capture_output=True
     )
     assert not listing.stdout

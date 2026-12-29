@@ -21,7 +21,7 @@ Architecture: all
 Section: sound
 Priority: optional
 Maintainer: burntout <burntout@users.noreply.github.com>
-Depends: python3 (>= 3.11), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0 (>= 4.12), gir1.2-adw-1 (>= 1.5), gir1.2-gtksource-5, gir1.2-poppler-0.18, lilypond
+Depends: python3 (>= 3.11), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0 (>= 4.12), gir1.2-adw-1 (>= 1.5), gir1.2-gtksource-5, gir1.2-poppler-0.18, lilypond, bubblewrap
 Description: LilyPond editor with a live score preview
  Edits LilyPond files beside the engraved score, which is refreshed
  whenever the text changes.
