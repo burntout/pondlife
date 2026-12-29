@@ -1,4 +1,4 @@
-"""Engraver tests. These need LilyPond installed."""
+"""Diagnostics and engraver tests. The engraver tests need LilyPond installed."""
 
 import os
 import shutil
@@ -10,9 +10,23 @@ import pytest
 gi.require_version("Poppler", "0.18")
 from gi.repository import GLib  # noqa: E402
 
+from pondlife import diagnostics  # noqa: E402
 from pondlife.engraver import Engraver  # noqa: E402
 
 GOOD = '\\version "2.24.0"\n{ c\'4 d\' e\' f\' }\n'
+
+
+def test_parse():
+    log = (
+        "Processing `a.ly'\nParsing...\n"
+        "a.ly:2:10: error: not a note name: foo\n{ c4 \n     foo }\n"
+        "a.ly:7: warning: no \\version statement found\n"
+        'fatal error: failed files: "a.ly"\n'
+    )
+    error, warning = diagnostics.parse(log)
+    assert (error.severity, error.line, error.column) == ("error", 2, 10)
+    assert error.message == "not a note name: foo"
+    assert (warning.severity, warning.line, warning.column) == ("warning", 7, None)
 
 
 def engrave(*requests):
@@ -39,15 +53,15 @@ needs_lilypond = pytest.mark.skipif(
 @needs_lilypond
 def test_good_score():
     (result,) = engrave((GOOD, "my score.ly", None))
-    assert result.ok
+    assert result.ok and not result.diagnostics
     assert [pdf[:5] for pdf in result.pdfs] == [b"%PDF-"]
 
 
 @needs_lilypond
-def test_error():
-    (result,) = engrave((GOOD.replace("e'", "foo"), "a.ly", None))
+def test_error_is_located(tmp_path):
+    (result,) = engrave((GOOD.replace("e'", "foo"), "a.ly", str(tmp_path)))
     assert not result.ok
-    assert "not a note name: foo" in result.log
+    assert (result.diagnostics[0].file, result.diagnostics[0].line) == ("a.ly", 2)
 
 
 @needs_lilypond
