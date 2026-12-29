@@ -25,6 +25,8 @@ class Result:
     log: str = ""
     # Folders outside the sandbox that the score tried to include files from.
     blocked: list[str] = field(default_factory=list)
+    # The scratch copy of the text, which is what links in the PDFs refer to.
+    source: str = ""
 
 
 def _output_order(path: Path) -> list:
@@ -64,6 +66,7 @@ class Engraver:
         self._process: subprocess.Popen | None = None
         self._watch = 0
         self._workdir: str | None = None
+        self._source = ""
         self._folder: str | None = None
         self._readable: list[str] = []
 
@@ -89,10 +92,12 @@ class Engraver:
         (work / "out").mkdir()
         source = work / "in" / name
         source.write_text(text, encoding="utf-8")
+        self._source = str(source)
 
         # Without symbolic links, ".." means the same inside the sandbox.
         self._folder = folder = os.path.realpath(folder) if folder else None
-        command = ["lilypond", "--pdf", "-dno-point-and-click"]
+        # Point and click links each symbol to its code. It is LilyPond's default.
+        command = ["lilypond", "--pdf", "-dpoint-and-click"]
         if folder:
             command += ["-I", folder]
         command += ["-o", str(work / "out" / "score"), str(source)]
@@ -152,7 +157,7 @@ class Engraver:
             last = (log.strip().splitlines() or ["no output"])[-1]
             what = "The sandbox" if last.startswith("bwrap: ") else "LilyPond"
             found.append(Diagnostic("error", f"{what} failed: {last}"))
-        self._on_done(Result(ok, pdfs, found, log, blocked))
+        self._on_done(Result(ok, pdfs, found, log, blocked, self._source))
 
     def _cleanup(self) -> None:
         shutil.rmtree(self._workdir, ignore_errors=True)

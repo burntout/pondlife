@@ -3,6 +3,8 @@
 import cairo
 from gi.repository import Gdk, GLib, Gtk, Poppler
 
+from .links import Link, read_links
+
 MARGIN = 18
 SPACING = 18
 MIN_ZOOM, MAX_ZOOM = 0.25, 5.0
@@ -65,6 +67,7 @@ class ScorePreview(Gtk.ScrolledWindow):
         super().__init__(hexpand=True, vexpand=True)
         self._documents = []  # keeps the PDF data behind the pages alive
         self._pages = []
+        self._links: list[list[Link]] = []  # for each page
         self._widgets: list[_Page] = []
         self._zoom: float | None = None  # None means fit to width
         self._update_id = 0
@@ -100,6 +103,11 @@ class ScorePreview(Gtk.ScrolledWindow):
         return list(self._pages)
 
     @property
+    def links(self) -> list[list[Link]]:
+        """The links from symbols to code, for each page."""
+        return self._links
+
+    @property
     def zoom(self) -> float:
         return self._zoom or self._fit_zoom()
 
@@ -114,6 +122,7 @@ class ScorePreview(Gtk.ScrolledWindow):
             for document in self._documents
             for index in range(document.get_n_pages())
         ]
+        self._links = [read_links(page) for page in self._pages]
         while len(self._widgets) < len(self._pages):
             widget = _Page()
             self._widgets.append(widget)
