@@ -6,6 +6,8 @@ can be too short or too long, but it always starts in the right place.
 """
 
 import re
+from collections.abc import Iterable
+from itertools import accumulate
 
 _STRING = r'"(?:\\.|[^"\\])*"'
 _COMMENT = r"%\{.*?%\}|%[^\n]*"
@@ -38,17 +40,42 @@ def offset_of(text: str, line: int, character: int) -> int | None:
     return sum(len(before) + 1 for before in lines[:line - 1]) + character
 
 
+def symbol_spans(
+    text: str, places: Iterable[tuple[int, int]]
+) -> dict[tuple[int, int], tuple[int, int]]:
+    """Find the code at many places, each a 1-based line and 0-based character.
+
+    Places that are not in the text are left out.
+    """
+    lengths = [len(line) for line in text.split("\n")]
+    starts = list(accumulate((length + 1 for length in lengths), initial=0))
+    strings = _strings(text)
+    return {
+        (line, character): _span(text, starts[line - 1] + character, strings)
+        for line, character in places
+        if 1 <= line <= len(lengths) and 0 <= character < lengths[line - 1]
+    }
+
+
 def symbol_span(text: str, start: int) -> tuple[int, int]:
     """Return the start and end of the code for the symbol linked to `start`."""
+    return _span(text, start, _strings(text) if text[start] == '"' else {})
+
+
+def _span(text: str, start: int, strings: dict[int, tuple[int, int]]) -> tuple[int, int]:
     if text[start] == '"':
-        # The link of a quoted syllable goes to its closing quote.
-        for match in _STRING_OR_COMMENT.finditer(text):
-            if match["string"] and start in (match.start(), match.end() - 1):
-                return match.span()
-            if match.start() > start:
-                break
-        return start, start + 1
+        return strings.get(start, (start, start + 1))
     return start, _end(text, start)
+
+
+def _strings(text: str) -> dict[int, tuple[int, int]]:
+    """The span of each string, by the offset of either of its quotes."""
+    # The link of a quoted syllable goes to its closing quote.
+    return {
+        quote: match.span()
+        for match in _STRING_OR_COMMENT.finditer(text) if match["string"]
+        for quote in (match.start(), match.end() - 1)
+    }
 
 
 def _end(text: str, start: int) -> int:
