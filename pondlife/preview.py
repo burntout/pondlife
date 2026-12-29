@@ -3,6 +3,7 @@
 import cairo
 from gi.repository import Gdk, GLib, GObject, Graphene, Gtk, Poppler
 
+from .accessible import set_accessible_name
 from .links import Link, link_at, read_links
 
 MARGIN = 18
@@ -17,7 +18,8 @@ class _Page(Gtk.DrawingArea):
     """One sheet of paper, rasterised lazily and cached until size changes."""
 
     def __init__(self):
-        super().__init__(halign=Gtk.Align.CENTER)
+        super().__init__(halign=Gtk.Align.CENTER,
+                         accessible_role=Gtk.AccessibleRole.IMG)
         self.add_css_class("card")
         self.add_css_class("score-page")
         self.page = None
@@ -89,7 +91,9 @@ class ScorePreview(Gtk.ScrolledWindow):
         """The score was clicked, on the symbol with this link or on none."""
 
     def __init__(self):
-        super().__init__(hexpand=True, vexpand=True)
+        super().__init__(hexpand=True, vexpand=True,
+                         accessible_role=Gtk.AccessibleRole.GROUP)
+        set_accessible_name(self, "Score")
         self._documents = []  # keeps the PDF data behind the pages alive
         self._pages = []
         self._links: list[list[Link]] = []  # for each page
@@ -155,6 +159,8 @@ class ScorePreview(Gtk.ScrolledWindow):
             self._box.append(widget)
         while len(self._widgets) > len(self._pages):
             self._box.remove(self._widgets.pop())
+        for number, widget in enumerate(self._widgets, 1):
+            set_accessible_name(widget, f"Page {number} of {len(self._widgets)}")
         self._update()
 
     def highlight(self, symbols: list[tuple[int, Link]]) -> None:

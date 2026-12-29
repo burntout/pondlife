@@ -2,6 +2,7 @@
 
 from gi.repository import Adw, GLib, Gtk
 
+from .accessible import set_accessible_name
 from .syntax import SECTIONS, Entry
 
 MANUAL = "https://lilypond.org/doc/v2.24/Documentation/learning/index.html"
@@ -13,6 +14,7 @@ class SyntaxHelp(Gtk.Box):
         self._sections = []  # (expander, [(row, searchable text)])
         self.search = Gtk.SearchEntry(placeholder_text="Search syntax",
                                       margin_top=12, margin_start=12, margin_end=12)
+        set_accessible_name(self.search, "Search Syntax")
         self.search.connect("search-changed", self._on_search)
         self.search.connect("stop-search", lambda entry: entry.set_text(""))
         self.append(self.search)
