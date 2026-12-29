@@ -13,6 +13,7 @@ ACCELS = {
     "win.open": ["<Control>o"],
     "win.save": ["<Control>s"],
     "win.save-as": ["<Control><Shift>s"],
+    "win.syntax-help": ["F1"],
     "win.render": ["F5"],
     "win.zoom-in": ["<Control>plus", "<Control>equal", "<Control>KP_Add"],
     "win.zoom-out": ["<Control>minus", "<Control>KP_Subtract"],

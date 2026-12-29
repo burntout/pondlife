@@ -1,2 +1,5 @@
 /* Paper is white in both light and dark mode, with square corners. */
 .score-page { background: white; border-radius: 0; }
+
+/* The example is the point of the row, so it is not dimmed or made smaller. */
+.syntax-example .subtitle { font-family: monospace; font-size: 1em; opacity: 1; }
