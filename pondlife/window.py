@@ -491,8 +491,12 @@ class Window(Adw.ApplicationWindow):
             place = Gtk.Label(label=where)
             place.add_css_class("dim-label")
             row.append(place)
-            self.problems.append(
-                Gtk.ListBoxRow(child=row, activatable=self._in_this_file(item)))
+            row = Gtk.ListBoxRow(child=row, activatable=self._in_this_file(item))
+            # Otherwise only the icon tells an error from a warning.
+            kind = {"error": "Error", "warning": "Warning"}[item.severity]
+            set_accessible_name(
+                row, ", ".join(filter(None, (kind, item.message, where))))
+            self.problems.append(row)
         self.problem_panel.set_visible(bool(items))
 
     def _mark_tooltip(self, _attributes, mark) -> str:
