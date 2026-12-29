@@ -63,7 +63,8 @@ class Window(Adw.ApplicationWindow):
         self.set_content(self.toasts)
 
     def _build_editor(self) -> Gtk.Widget:
-        self.buffer = GtkSource.Buffer()
+        language = GtkSource.LanguageManager.get_default().get_language("lilypond")
+        self.buffer = GtkSource.Buffer(language=language)
         self.view = GtkSource.View(
             buffer=self.buffer, monospace=True, show_line_numbers=True,
             highlight_current_line=True, auto_indent=True,
