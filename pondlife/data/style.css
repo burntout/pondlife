@@ -1,0 +1,2 @@
+/* Paper is white in both light and dark mode, with square corners. */
+.score-page { background: white; border-radius: 0; }

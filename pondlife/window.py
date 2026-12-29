@@ -1,7 +1,11 @@
-"""The main window: a LilyPond source editor."""
+"""The main window: source editor on the left, engraved score on the right."""
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, GtkSource
 
+from .engraver import Engraver, Result
+from .preview import ScorePreview
+
+RENDER_DELAY_MS = 500
 UNTITLED = "Untitled.ly"
 TEMPLATE = """\\version "2.24.0"
 
@@ -19,9 +23,12 @@ def _button(icon: str, tooltip: str, action: str) -> Gtk.Button:
 
 class Window(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, default_width=800, default_height=800)
+        super().__init__(application=app, default_width=1200, default_height=800)
         self.source_file = GtkSource.File()
+        self._timer = 0
         self._loading = False
+        self._has_score = False
+        self._engraver = Engraver(self._on_engraved)
 
         self._build()
         self._add_actions()
@@ -32,9 +39,11 @@ class Window(Adw.ApplicationWindow):
         self.buffer.set_text(TEMPLATE)
         self.buffer.set_modified(False)
         self.buffer.place_cursor(self.buffer.get_start_iter())
+        self.buffer.connect("changed", self._on_changed)
         self.buffer.connect("modified-changed", self._sync_title)
         self.connect("close-request", self._on_close_request)
         self._sync_title()
+        self.render()
         self.view.grab_focus()
 
     # --- Construction -----------------------------------------------------
@@ -48,6 +57,7 @@ class Window(Adw.ApplicationWindow):
         menu = Gio.Menu()
         section = Gio.Menu()
         section.append("Save _As…", "win.save-as")
+        section.append("_Refresh Score", "win.render")
         menu.append_section(None, section)
         section = Gio.Menu()
         section.append("_About PondLife", "app.about")
@@ -56,8 +66,14 @@ class Window(Adw.ApplicationWindow):
                                        tooltip_text="Main Menu", menu_model=menu))
         header.pack_end(Gtk.Button(label="Save", action_name="win.save",
                                    tooltip_text="Save"))
+        self.spinner = Gtk.Spinner(tooltip_text="Engraving")
+        header.pack_end(self.spinner)
 
-        toolbar_view = Adw.ToolbarView(content=self._build_editor())
+        paned = Gtk.Paned(position=560, shrink_start_child=False,
+                          shrink_end_child=False,
+                          start_child=self._build_editor(),
+                          end_child=self._build_preview())
+        toolbar_view = Adw.ToolbarView(content=paned)
         toolbar_view.add_top_bar(header)
         self.toasts = Adw.ToastOverlay(child=toolbar_view)
         self.set_content(self.toasts)
@@ -74,11 +90,21 @@ class Window(Adw.ApplicationWindow):
         )
         return Gtk.ScrolledWindow(child=self.view, width_request=280)
 
+    def _build_preview(self) -> Gtk.Widget:
+        self.preview = ScorePreview()
+        self.placeholder = Adw.StatusPage()
+        self.stack = Gtk.Stack(width_request=280)
+        self.stack.add_named(self.placeholder, "placeholder")
+        self.stack.add_named(self.preview, "score")
+
+        return self.stack
+
     def _add_actions(self) -> None:
         for name, handler in {
             "open": self._choose_open,
             "save": lambda: self.save(),
             "save-as": lambda: self.save_as(),
+            "render": self.render,
         }.items():
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda *_, run=handler: run())
@@ -125,6 +151,57 @@ class Window(Adw.ApplicationWindow):
         dialog.add_response("close", "_Close")
         dialog.present(self)
 
+    # --- Engraving --------------------------------------------------------
+
+    def _on_changed(self, *_args) -> None:
+        if self._loading:
+            return
+        self._stop_timer()
+        self._timer = GLib.timeout_add(RENDER_DELAY_MS, self.render)
+
+    def _stop_timer(self) -> None:
+        if self._timer:
+            GLib.source_remove(self._timer)
+            self._timer = 0
+
+    def render(self) -> bool:
+        self._stop_timer()
+        if not Engraver.available():
+            self._show_placeholder(
+                "dialog-warning-symbolic", "LilyPond Is Not Installed",
+                "Install the “lilypond” package, then press F5.")
+            return GLib.SOURCE_REMOVE
+        folder = self.location.get_parent() if self.location else None
+        self.spinner.start()
+        self._engraver.start(self.text, self.file_name,
+                             folder.get_path() if folder else None)
+        return GLib.SOURCE_REMOVE
+
+    def _on_engraved(self, result: Result) -> None:
+        self.spinner.stop()
+        # LilyPond often emits a mangled score for text that has an error, which
+        # is the normal state halfway through typing. Keep the last good score
+        # then, and show the partial one only when there is nothing better.
+        if result.pdfs and (result.ok or not self._has_score):
+            self.preview.show_pdfs(result.pdfs)
+            self.stack.set_visible_child_name("score")
+            self._has_score = result.ok
+        elif result.ok:
+            self._has_score = False
+            self._show_placeholder(
+                "audio-x-generic-symbolic", "No Score",
+                "This file does not produce any printed music.")
+        elif not self._has_score and self.stack.get_visible_child_name() != "score":
+            self._show_placeholder(
+                "dialog-error-symbolic", "Could Not Engrave the Score",
+                "LilyPond reported an error in this file.")
+
+    def _show_placeholder(self, icon: str, title: str, description: str) -> None:
+        self.placeholder.set_icon_name(icon)
+        self.placeholder.set_title(title)
+        self.placeholder.set_description(description)
+        self.stack.set_visible_child_name("placeholder")
+
     # --- Files ------------------------------------------------------------
 
     def _dialog(self, title: str) -> Gtk.FileDialog:
@@ -153,6 +230,8 @@ class Window(Adw.ApplicationWindow):
 
     def load(self, file: Gio.File) -> None:
         self._loading = True
+        self._stop_timer()
+        self._engraver.cancel()
         source = GtkSource.File(location=file)
 
         def loaded(loader, result):
@@ -160,12 +239,16 @@ class Window(Adw.ApplicationWindow):
             try:
                 loader.load_finish(result)
             except GLib.Error as error:
+                self.spinner.stop()
                 self._error(f"Could Not Open “{file.get_basename()}”", error)
                 return
             self.source_file = source
+            self._has_score = False
+            self.preview.get_vadjustment().set_value(0)
             self.buffer.place_cursor(self.buffer.get_start_iter())
             self.buffer.set_modified(False)
             self._sync_title()
+            self.render()
 
         GtkSource.FileLoader(buffer=self.buffer, file=source).load_async(
             GLib.PRIORITY_DEFAULT, None, None, None, loaded)
@@ -189,6 +272,7 @@ class Window(Adw.ApplicationWindow):
         dialog.save(self, None, chosen)
 
     def _write(self, target: Gio.File, then=None) -> None:
+        moved = not (self.location and self.location.equal(target))
         saver = GtkSource.FileSaver.new_with_target(
             self.buffer, self.source_file, target)
 
@@ -201,6 +285,8 @@ class Window(Adw.ApplicationWindow):
             self._sync_title()
             if then:
                 then()
+            elif moved:
+                self.render()  # \include now resolves from another folder
 
         saver.save_async(GLib.PRIORITY_DEFAULT, None, None, None, saved)
 
@@ -232,4 +318,6 @@ class Window(Adw.ApplicationWindow):
             self.save(then=self.close)
 
     def _dispose(self) -> None:
+        self._stop_timer()
+        self._engraver.cancel()
         Adw.StyleManager.get_default().disconnect(self._style_handler)

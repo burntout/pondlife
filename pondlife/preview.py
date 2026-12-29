@@ -1,0 +1,139 @@
+"""A scrolling view of engraved PDF pages."""
+
+import cairo
+from gi.repository import GLib, Gtk, Poppler
+
+MARGIN = 18
+SPACING = 18
+MIN_ZOOM, MAX_ZOOM = 0.25, 5.0
+
+
+class _Page(Gtk.DrawingArea):
+    """One sheet of paper, rasterised lazily and cached until size changes."""
+
+    def __init__(self):
+        super().__init__(halign=Gtk.Align.CENTER)
+        self.add_css_class("card")
+        self.add_css_class("score-page")
+        self.page = None
+        self.zoom = 1.0
+        self._surface = None
+        self.set_draw_func(self._draw)
+
+    def configure(self, page, zoom: float) -> None:
+        if page is self.page and zoom == self.zoom:
+            return
+        self.page, self.zoom, self._surface = page, zoom, None
+        width, height = page.get_size()
+        self.set_content_width(round(width * zoom))
+        self.set_content_height(round(height * zoom))
+        self.queue_draw()
+
+    def realise_raster(self) -> None:
+        factor = self.get_scale_factor()
+        if self._surface and self._surface.get_device_scale()[0] == factor:
+            return
+        surface = cairo.ImageSurface(
+            cairo.FORMAT_RGB24,
+            self.get_content_width() * factor,
+            self.get_content_height() * factor,
+        )
+        surface.set_device_scale(factor, factor)
+        context = cairo.Context(surface)
+        context.set_source_rgb(1, 1, 1)
+        context.paint()
+        context.scale(self.zoom, self.zoom)
+        self.page.render(context)
+        self._surface = surface
+        self.queue_draw()
+
+    def drop_raster(self) -> None:
+        if self._surface:
+            self._surface = None
+            self.queue_draw()
+
+    def _draw(self, _area, context, _width, _height) -> None:
+        if self._surface:
+            context.set_source_surface(self._surface, 0, 0)
+        else:
+            context.set_source_rgb(1, 1, 1)
+        context.paint()
+
+
+class ScorePreview(Gtk.ScrolledWindow):
+    def __init__(self):
+        super().__init__(hexpand=True, vexpand=True)
+        self._documents = []  # keeps the PDF data behind the pages alive
+        self._pages = []
+        self._widgets: list[_Page] = []
+        self._update_id = 0
+        self._box = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            spacing=SPACING,
+            margin_top=MARGIN,
+            margin_bottom=MARGIN,
+            margin_start=MARGIN,
+            margin_end=MARGIN,
+            valign=Gtk.Align.START,
+        )
+        self.set_child(self._box)
+        self.get_hadjustment().connect("notify::page-size", self._queue_update)
+        self.get_vadjustment().connect("notify::page-size", self._queue_update)
+        self.get_vadjustment().connect("value-changed", self._queue_update)
+        self.connect("notify::scale-factor", self._queue_update)
+
+    @property
+    def page_count(self) -> int:
+        return len(self._pages)
+
+    def show_pdfs(self, pdfs: list[bytes]) -> None:
+        """Replace the pages in place, which preserves the scroll position."""
+        self._documents = [
+            Poppler.Document.new_from_bytes(GLib.Bytes.new(data), None)
+            for data in pdfs
+        ]
+        self._pages = [
+            document.get_page(index)
+            for document in self._documents
+            for index in range(document.get_n_pages())
+        ]
+        while len(self._widgets) < len(self._pages):
+            widget = _Page()
+            self._widgets.append(widget)
+            self._box.append(widget)
+        while len(self._widgets) > len(self._pages):
+            self._box.remove(self._widgets.pop())
+        self._update()
+
+    def _fit_zoom(self) -> float:
+        if not self._pages:
+            return 1.0
+        widest = max(page.get_size()[0] for page in self._pages)
+        available = self.get_hadjustment().get_page_size() - 2 * MARGIN
+        return min(MAX_ZOOM, max(MIN_ZOOM, available / widest))
+
+    def _queue_update(self, *_args) -> None:
+        # Resizing inside a layout pass is not allowed, so wait for idle.
+        if not self._update_id:
+            self._update_id = GLib.idle_add(self._update)
+
+    def _update(self) -> bool:
+        if self._update_id:
+            GLib.source_remove(self._update_id)
+            self._update_id = 0
+        zoom = self._fit_zoom()
+        adjustment = self.get_vadjustment()
+        extent = max(adjustment.get_page_size(), 1)
+        # Rasterise one viewport beyond each edge, and free everything else.
+        top = adjustment.get_value() - extent
+        bottom = adjustment.get_value() + 2 * extent
+        y = MARGIN
+        for widget, page in zip(self._widgets, self._pages, strict=True):
+            widget.configure(page, zoom)
+            height = widget.get_content_height()
+            if y + height >= top and y <= bottom:
+                widget.realise_raster()
+            else:
+                widget.drop_raster()
+            y += height + SPACING
+        return GLib.SOURCE_REMOVE

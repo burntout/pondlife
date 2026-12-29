@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from gi.repository import Adw, Gio, GLib, GtkSource
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, GtkSource
 
 from . import APP_ID, __version__
 from .window import Window
@@ -13,6 +13,7 @@ ACCELS = {
     "win.open": ["<Control>o"],
     "win.save": ["<Control>s"],
     "win.save-as": ["<Control><Shift>s"],
+    "win.render": ["F5"],
     "window.close": ["<Control>w"],
 }
 
@@ -28,6 +29,11 @@ class Application(Adw.Application):
         Adw.Application.do_startup(self)
         GtkSource.init()
         GtkSource.LanguageManager.get_default().append_search_path(str(DATA))
+        css = Gtk.CssProvider()
+        css.load_from_path(str(DATA / "style.css"))
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
         for name, handler in {
             "new": lambda *_: Window(self).present(),
             "about": self._about,
@@ -67,5 +73,5 @@ class Application(Adw.Application):
             application_name="PondLife",
             application_icon=APP_ID,
             version=__version__,
-            comments="Edit LilyPond files",
+            comments="Edit LilyPond files with a live score preview",
         ).present(self.get_active_window())

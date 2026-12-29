@@ -1,16 +1,33 @@
 # PondLife
 
-A GNOME (GTK 4, libadwaita) editor for LilyPond files.
+A GNOME (GTK 4, libadwaita) editor for LilyPond files with a live score preview.
 
 ## Run from source
 
 Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
 
     sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 \
-        gir1.2-gtksource-5
+        gir1.2-gtksource-5 gir1.2-poppler-0.18 lilypond
     python3 -m pondlife file.ly
+
+## How it behaves
+
+- The score is re-engraved half a second after the last edit, from a scratch copy
+  of the text. Your file changes only when you save.
+- While the text has an error, the last good score stays visible.
+- Relative `\include` paths resolve from the open file's folder. Press F5 after
+  changing an included file.
+
+**Opening a file runs it.** LilyPond files can contain Scheme code that has full
+access to your account, and LilyPond 2.24 has no safe mode. Do not open files from
+sources you do not trust.
 
 | Shortcut | Action |
 | --- | --- |
 | Ctrl+N, Ctrl+O | New window, open |
 | Ctrl+S, Ctrl+Shift+S | Save, save as |
+| F5 | Refresh the score |
+
+## Develop
+
+    python3 -m pytest             # needs python3-pytest
