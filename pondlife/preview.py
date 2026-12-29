@@ -1,7 +1,7 @@
 """A scrolling, zoomable view of engraved PDF pages."""
 
 import cairo
-from gi.repository import Gdk, GLib, GObject, Graphene, Gtk, Poppler
+from gi.repository import Adw, Gdk, GLib, GObject, Graphene, Gtk, Poppler
 
 from .accessible import set_accessible_name
 from .links import Link, link_at, read_links
@@ -10,6 +10,7 @@ MARGIN = 18
 SPACING = 18
 CLICK_TOLERANCE = 4  # pixels
 HIGHLIGHT = 0.976, 0.941, 0.42  # the yellow that marks code in the editor
+OUTLINE = 0.45, 0.25, 0.0  # dark enough to stand out from the paper
 HIGHLIGHT_PADDING = 3  # points, so that single notes stand out too
 MIN_ZOOM, MAX_ZOOM = 0.25, 5.0
 
@@ -72,17 +73,33 @@ class _Page(Gtk.DrawingArea):
             context.set_source_rgb(1, 1, 1)
         context.paint()
         if self.highlights:
-            # Multiplying tints the paper and leaves the ink black. One fill for
-            # all of the areas keeps them the same colour where they overlap.
-            context.scale(self.zoom, self.zoom)
-            context.set_operator(cairo.OPERATOR_MULTIPLY)
-            context.set_source_rgb(*HIGHLIGHT)
-            for link in self.highlights:
-                context.rectangle(
-                    link.left - HIGHLIGHT_PADDING, link.top - HIGHLIGHT_PADDING,
-                    link.right - link.left + 2 * HIGHLIGHT_PADDING,
-                    link.bottom - link.top + 2 * HIGHLIGHT_PADDING)
-            context.fill()
+            self._draw_highlights(context)
+
+    def _draw_highlights(self, context) -> None:
+        """Mark areas with a colour and an outline, since not everyone sees both."""
+        context.save()
+        context.scale(self.zoom, self.zoom)
+        for link in self.highlights:
+            context.rectangle(
+                link.left - HIGHLIGHT_PADDING, link.top - HIGHLIGHT_PADDING,
+                link.right - link.left + 2 * HIGHLIGHT_PADDING,
+                link.bottom - link.top + 2 * HIGHLIGHT_PADDING)
+        context.restore()
+        contrast = Adw.StyleManager.get_default().get_high_contrast()
+        context.set_source_rgb(*((0, 0, 0) if contrast else OUTLINE))
+        context.set_line_width(6 if contrast else 3)  # half of it stays visible
+        context.stroke_preserve()
+        # Clean the inside, so that only the outer edge of overlapping areas is left.
+        context.clip()
+        if self._surface:
+            context.set_source_surface(self._surface, 0, 0)
+        else:
+            context.set_source_rgb(1, 1, 1)
+        context.paint()
+        # Multiplying tints the paper and leaves the ink black.
+        context.set_operator(cairo.OPERATOR_MULTIPLY)
+        context.set_source_rgb(*HIGHLIGHT)
+        context.paint()
 
 
 class ScorePreview(Gtk.ScrolledWindow):
@@ -172,6 +189,11 @@ class ScorePreview(Gtk.ScrolledWindow):
         """Mark these symbols, each a page index and a link, and no others."""
         for index, widget in enumerate(self._widgets):
             widget.highlight([link for page, link in symbols if page == index])
+
+    def redraw(self) -> None:
+        """Draw the highlights again, after a change to how they look."""
+        for widget in self._widgets:
+            widget.queue_draw()
 
     def reveal(self, symbols: list[tuple[int, Link]]) -> None:
         """Scroll to the first of these symbols, unless one is in view already."""
