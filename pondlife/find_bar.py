@@ -3,6 +3,7 @@
 from gi.repository import Gdk, Gtk, GtkSource
 
 from .accessible import set_accessible_name
+from .i18n import _
 
 
 def _button(icon: str, tooltip: str, action: str) -> Gtk.Button:
@@ -26,8 +27,8 @@ class FindBar(Gtk.Revealer):
         self._origin = self._buffer.create_mark(
             None, self._buffer.get_start_iter(), True)
 
-        self.entry = Gtk.SearchEntry(placeholder_text="Find", hexpand=True)
-        set_accessible_name(self.entry, "Find")
+        self.entry = Gtk.SearchEntry(placeholder_text=_("Find"), hexpand=True)
+        set_accessible_name(self.entry, _("Find"))
         self.entry.connect("search-changed", self._on_search_changed)
         self.entry.connect("activate", lambda _entry: self.find_next())
         self._count = Gtk.Label()
@@ -36,20 +37,20 @@ class FindBar(Gtk.Revealer):
         find_row = Gtk.Box(spacing=6)
         for widget in (
             self.entry, self._count,
-            _button("go-up-symbolic", "Previous Match", "win.find-previous"),
-            _button("go-down-symbolic", "Next Match", "win.find-next"),
-            _button("window-close-symbolic", "Close", "win.find-close"),
+            _button("go-up-symbolic", _("Previous Match"), "win.find-previous"),
+            _button("go-down-symbolic", _("Next Match"), "win.find-next"),
+            _button("window-close-symbolic", _("Close"), "win.find-close"),
         ):
             find_row.append(widget)
 
-        self._replacement = Gtk.Entry(placeholder_text="Replace with", hexpand=True)
-        set_accessible_name(self._replacement, "Replace With")
+        self._replacement = Gtk.Entry(placeholder_text=_("Replace with"), hexpand=True)
+        set_accessible_name(self._replacement, _("Replace With"))
         self._replacement.connect("activate", lambda _entry: self.replace())
         self._replace_row = Gtk.Box(spacing=6)
         self._replace_row.append(self._replacement)
         self._replace_buttons = []
-        for label, handler in (("_Replace", self.replace),
-                               ("Replace _All", self.replace_all)):
+        for label, handler in ((_("_Replace"), self.replace),
+                               (_("Replace _All"), self.replace_all)):
             button = Gtk.Button(label=label, use_underline=True, sensitive=False)
             button.connect("clicked", lambda _button, run=handler: run())
             self._replace_buttons.append(button)
@@ -92,12 +93,12 @@ class FindBar(Gtk.Revealer):
 
     def find_next(self) -> None:
         self._sync_text()
-        _, end = self._current()
+        _start, end = self._current()
         self._go(self._context.forward(end))
 
     def find_previous(self) -> None:
         self._sync_text()
-        start, _ = self._current()
+        start, _end = self._current()
         self._go(self._context.backward(start))
 
     def replace(self) -> None:
@@ -105,7 +106,7 @@ class FindBar(Gtk.Revealer):
         self._sync_text()
         start, end = self._current()
         # Only a match, and not other text that happens to be selected.
-        found, first, last, _ = self._context.forward(start)
+        found, first, last, _wrapped = self._context.forward(start)
         if found and first.equal(start) and last.equal(end):
             self._context.replace(first, last, self._replacement.get_text(), -1)
             self._buffer.place_cursor(last)
@@ -151,10 +152,11 @@ class FindBar(Gtk.Revealer):
         if not text or total < 0:
             self._count.set_label("")
         elif total == 0:
-            self._count.set_label("No results")
+            self._count.set_label(_("No results"))
         else:
             position = self._context.get_occurrence_position(*self._current())
-            self._count.set_label(f"{max(position, 0)} of {total}")
+            self._count.set_label(_("{position} of {total}").format(
+                position=max(position, 0), total=total))
 
     def _on_key(self, _controller, key, _code, state) -> bool:
         if key == Gdk.KEY_Escape:

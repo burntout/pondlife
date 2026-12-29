@@ -1,5 +1,6 @@
 #!/bin/sh
-# Builds dist/pondlife_<version>_all.deb. Needs only dpkg-deb.
+# Builds dist/pondlife_<version>_all.deb. Needs only dpkg-deb, and gettext if po/LINGUAS
+# names any languages.
 set -eu
 cd "$(dirname "$0")/.."
 version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' pondlife/__init__.py)
@@ -17,6 +18,18 @@ install -Dm644 "data/$id.service" "$root/usr/share/dbus-1/services/$id.service"
 install -Dm644 "data/$id.metainfo.xml" "$root/usr/share/metainfo/$id.metainfo.xml"
 install -Dm644 "data/$id.svg" "$root/usr/share/icons/hicolor/scalable/apps/$id.svg"
 install -Dm644 "data/$id-symbolic.svg" "$root/usr/share/icons/hicolor/symbolic/apps/$id-symbolic.svg"
+# Translations, if there are any: this needs msgfmt, from the gettext package.
+if [ -s po/LINGUAS ]; then
+    while read -r language; do
+        messages=$root/usr/share/locale/$language/LC_MESSAGES
+        install -d "$messages"
+        msgfmt --check -o "$messages/pondlife.mo" "po/$language.po"
+    done < po/LINGUAS
+    msgfmt --desktop -d po --template "data/$id.desktop" \
+        -o "$root/usr/share/applications/$id.desktop"
+    msgfmt --xml -d po --template "data/$id.metainfo.xml" \
+        -o "$root/usr/share/metainfo/$id.metainfo.xml"
+fi
 cat > "$root/DEBIAN/control" <<END
 Package: pondlife
 Version: $version

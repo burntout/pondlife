@@ -3,6 +3,7 @@ from pathlib import Path
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, GtkSource
 
 from . import APP_ID, __version__
+from .i18n import _
 from .window import Window
 
 DATA = Path(__file__).parent / "data"
@@ -83,5 +84,5 @@ class Application(Adw.Application):
             application_name="PondLife",
             application_icon=APP_ID,
             version=__version__,
-            comments="Edit LilyPond files with a live score preview",
+            comments=_("Edit LilyPond files with a live score preview"),
         ).present(self.get_active_window())
