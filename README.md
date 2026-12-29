@@ -100,10 +100,20 @@ bugs in the Linux kernel, or in the PDF library that displays the result.
 | F5 or Ctrl+R | Refresh the score |
 | Ctrl+plus, Ctrl+minus, Ctrl+0 | Zoom in, zoom out, fit width |
 
+## Translate
+
+The interface is in English, and can be translated. For German, for example:
+
+    msginit -i po/pondlife.pot -o po/de.po -l de    # then fill in po/de.po
+    echo de >> po/LINGUAS
+
+`packaging/update-translations.sh` brings the messages up to date after a change to the
+app. Messages from LilyPond itself stay in English.
+
 ## Develop
 
     python3 -m pytest             # needs python3-pytest
-    packaging/build-deb.sh        # writes dist/
+    packaging/build-deb.sh        # writes dist/; needs gettext once there are translations
 
 For each release, after changing the version, describe it in `data/*.metainfo.xml`, then
 retake the screenshots. A test fails until this is done. To show a new feature, add a

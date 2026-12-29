@@ -2,41 +2,43 @@
 
 from gi.repository import Gtk
 
+from .i18n import _
+
 # Titles with the keys, as Gtk.ShortcutsShortcut reads them: a space separates
 # alternatives.
 GROUPS = [
-    ("General", [
-        ("New Window", "<Control>n"),
-        ("Show or Hide the Syntax Help", "F1 F9"),
-        ("Main Menu", "F10"),
-        ("Keyboard Shortcuts", "<Control>question"),
-        ("Close Window", "<Control>w"),
-        ("Quit", "<Control>q"),
+    (_("General"), [
+        (_("New Window"), "<Control>n"),
+        (_("Show or Hide the Syntax Help"), "F1 F9"),
+        (_("Main Menu"), "F10"),
+        (_("Keyboard Shortcuts"), "<Control>question"),
+        (_("Close Window"), "<Control>w"),
+        (_("Quit"), "<Control>q"),
     ]),
-    ("File", [
-        ("Open", "<Control>o"),
-        ("Save", "<Control>s"),
-        ("Save As", "<Control><Shift>s"),
-        ("Print the Score", "<Control>p"),
+    (_("File"), [
+        (_("Open"), "<Control>o"),
+        (_("Save"), "<Control>s"),
+        (_("Save As"), "<Control><Shift>s"),
+        (_("Print the Score"), "<Control>p"),
     ]),
-    ("Code", [
-        ("Undo", "<Control>z"),
-        ("Redo", "<Control><Shift>z"),
-        ("Find", "<Control>f"),
-        ("Find and Replace", "<Control>h"),
-        ("Next Match", "<Control>g"),
-        ("Previous Match", "<Control><Shift>g"),
-        ("Move to the Next Pane", "<Control>Tab"),
+    (_("Code"), [
+        (_("Undo"), "<Control>z"),
+        (_("Redo"), "<Control><Shift>z"),
+        (_("Find"), "<Control>f"),
+        (_("Find and Replace"), "<Control>h"),
+        (_("Next Match"), "<Control>g"),
+        (_("Previous Match"), "<Control><Shift>g"),
+        (_("Move to the Next Pane"), "<Control>Tab"),
     ]),
-    ("Score", [
-        ("Previous or Next Symbol", "Left Right"),
-        ("Symbol Above or Below", "Up Down"),
-        ("First or Last Symbol", "Home End"),
-        ("Go to the Code of the Symbol", "Return"),
-        ("Refresh", "F5 <Control>r"),
-        ("Zoom In", "<Control>plus"),
-        ("Zoom Out", "<Control>minus"),
-        ("Fit Width", "<Control>0"),
+    (_("Score"), [
+        (_("Previous or Next Symbol"), "Left Right"),
+        (_("Symbol Above or Below"), "Up Down"),
+        (_("First or Last Symbol"), "Home End"),
+        (_("Go to the Code of the Symbol"), "Return"),
+        (_("Refresh"), "F5 <Control>r"),
+        (_("Zoom In"), "<Control>plus"),
+        (_("Zoom Out"), "<Control>minus"),
+        (_("Fit Width"), "<Control>0"),
     ]),
 ]
 

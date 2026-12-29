@@ -8,6 +8,7 @@ from .accessible import set_accessible_description, set_accessible_name
 from .diagnostics import Diagnostic
 from .engraver import Engraver, Result
 from .find_bar import FindBar
+from .i18n import _, ngettext
 from .links import Link
 from .overlay_controls import OverlayControls
 from .preview import ScorePreview
@@ -58,7 +59,7 @@ class Window(Adw.ApplicationWindow):
         self._length = 0  # of the text, in characters
         self._last_toast: Adw.Toast | None = None
         self._diagnostics: list[Diagnostic] = []
-        self._problem_summary = "No problems"  # as last announced
+        self._problem_summary = _("No problems")  # as last announced
         self._allowed: list[str] = []  # folders that this score may also read
         self._blocked = ""  # folder that the user is being asked about
         self._engraver = Engraver(self._on_engraved)
@@ -92,36 +93,36 @@ class Window(Adw.ApplicationWindow):
     def _build(self) -> None:
         self.title = Adw.WindowTitle()
         header = Adw.HeaderBar(title_widget=self.title)
-        header.pack_start(_button("document-open-symbolic", "Open", "win.open"))
-        header.pack_start(_button("document-new-symbolic", "New Window", "app.new"))
+        header.pack_start(_button("document-open-symbolic", _("Open"), "win.open"))
+        header.pack_start(_button("document-new-symbolic", _("New Window"), "app.new"))
         menu = Gio.Menu()
         section = Gio.Menu()
-        section.append("Save _As…", "win.save-as")
-        section.append("_Refresh Score", "win.render")
+        section.append(_("Save _As…"), "win.save-as")
+        section.append(_("_Refresh Score"), "win.render")
         menu.append_section(None, section)
         section = Gio.Menu()
-        section.append("_Find…", "win.find")
-        section.append("Find and R_eplace…", "win.replace")
+        section.append(_("_Find…"), "win.find")
+        section.append(_("Find and R_eplace…"), "win.replace")
         menu.append_section(None, section)
         section = Gio.Menu()
-        section.append("_Syntax Help", "win.syntax-help")
-        section.append("_Keyboard Shortcuts", "win.show-help-overlay")
-        section.append("_About PondLife", "app.about")
+        section.append(_("_Syntax Help"), "win.syntax-help")
+        section.append(_("_Keyboard Shortcuts"), "win.show-help-overlay")
+        section.append(_("_About PondLife"), "app.about")
         menu.append_section(None, section)
         header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", primary=True,
-                                       tooltip_text="Main Menu", menu_model=menu))
-        header.pack_end(_button("document-save-symbolic", "Save", "win.save"))
-        header.pack_end(_button("document-print-symbolic", "Print", "win.print"))
+                                       tooltip_text=_("Main Menu"), menu_model=menu))
+        header.pack_end(_button("document-save-symbolic", _("Save"), "win.save"))
+        header.pack_end(_button("document-print-symbolic", _("Print"), "win.print"))
         header.pack_end(Gtk.ToggleButton(
-            icon_name="help-browser-symbolic", tooltip_text="Syntax Help",
+            icon_name="help-browser-symbolic", tooltip_text=_("Syntax Help"),
             action_name="win.syntax-help"))
 
-        self.banner = Adw.Banner(title="The file has changed on disk",
-                                 button_label="Reload")
+        self.banner = Adw.Banner(title=_("The file has changed on disk"),
+                                 button_label=_("Reload"))
         self.banner.connect("button-clicked", lambda *_: self.load(self.location))
 
         # No markup, since the folder's name goes into the title.
-        self.allow_banner = Adw.Banner(button_label="Allow", use_markup=False)
+        self.allow_banner = Adw.Banner(button_label=_("Allow"), use_markup=False)
         self.allow_banner.connect("button-clicked", self._on_allow)
 
         paned = Gtk.Paned(position=560, shrink_start_child=False,
@@ -162,7 +163,7 @@ class Window(Adw.ApplicationWindow):
             smart_backspace=True, wrap_mode=Gtk.WrapMode.WORD_CHAR,
             top_margin=6, bottom_margin=6, left_margin=6, right_margin=6,
         )
-        set_accessible_name(self.view, "LilyPond Code")
+        set_accessible_name(self.view, _("LilyPond Code"))
         for severity, icon in (("error", "dialog-error-symbolic"),
                                ("warning", "dialog-warning-symbolic")):
             attributes = GtkSource.MarkAttributes(icon_name=icon)
@@ -170,7 +171,7 @@ class Window(Adw.ApplicationWindow):
             self.view.set_mark_attributes(severity, attributes, 0)
 
         self.problems = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        set_accessible_name(self.problems, "Problems")
+        set_accessible_name(self.problems, _("Problems"))
         self.problems.connect("row-activated", self._on_problem_activated)
         problem_scroller = Gtk.ScrolledWindow(
             child=self.problems, propagate_natural_height=True,
@@ -199,9 +200,9 @@ class Window(Adw.ApplicationWindow):
 
         zoom = OverlayControls(self.stack)
         for button in (
-            _button("zoom-out-symbolic", "Zoom Out", "win.zoom-out"),
-            _button("zoom-fit-best-symbolic", "Fit Width", "win.zoom-fit"),
-            _button("zoom-in-symbolic", "Zoom In", "win.zoom-in"),
+            _button("zoom-out-symbolic", _("Zoom Out"), "win.zoom-out"),
+            _button("zoom-fit-best-symbolic", _("Fit Width"), "win.zoom-fit"),
+            _button("zoom-in-symbolic", _("Zoom In"), "win.zoom-in"),
         ):
             button.add_css_class("osd")
             zoom.append(button)
@@ -210,7 +211,7 @@ class Window(Adw.ApplicationWindow):
             lambda _binding, name: name == "score")
         overlay = Gtk.Overlay(child=self.stack)
         overlay.add_overlay(zoom)
-        self.spinner = Gtk.Spinner(tooltip_text="Engraving", visible=False,
+        self.spinner = Gtk.Spinner(tooltip_text=_("Engraving"), visible=False,
                                    halign=Gtk.Align.END, valign=Gtk.Align.START,
                                    margin_end=24, margin_top=24)
         for name in ("osd", "score-spinner"):
@@ -286,7 +287,7 @@ class Window(Adw.ApplicationWindow):
 
     def _error(self, heading: str, error: GLib.Error) -> None:
         dialog = Adw.AlertDialog(heading=heading, body=error.message)
-        dialog.add_response("close", "_Close")
+        dialog.add_response("close", _("_Close"))
         dialog.present(self)
 
     # --- Engraving --------------------------------------------------------
@@ -325,8 +326,9 @@ class Window(Adw.ApplicationWindow):
         if missing:
             name = {"lilypond": "LilyPond", "bubblewrap": "Bubblewrap"}[missing]
             self._show_placeholder(
-                "dialog-warning-symbolic", f"{name} Is Not Installed",
-                f"Install the “{missing}” package, then press F5.")
+                "dialog-warning-symbolic", _("{name} Is Not Installed").format(name=name),
+                _("Install the “{package}” package, then press F5.").format(
+                    package=missing))
             return GLib.SOURCE_REMOVE
         folder = self.location.get_parent() if self.location else None
         self._set_engraving(True)
@@ -374,12 +376,12 @@ class Window(Adw.ApplicationWindow):
         elif result.ok:
             self._has_score = False
             self._show_placeholder(
-                "audio-x-generic-symbolic", "No Score",
-                "This file does not produce any printed music.")
+                "audio-x-generic-symbolic", _("No Score"),
+                _("This file does not produce any printed music."))
         elif not self._has_score and self.stack.get_visible_child_name() != "score":
             self._show_placeholder(
-                "dialog-error-symbolic", "Could Not Engrave the Score",
-                "The problems are listed below the editor.")
+                "dialog-error-symbolic", _("Could Not Engrave the Score"),
+                _("The problems are listed below the editor."))
         if self._print_pending:
             self._print_pending = False
             self.print_score()
@@ -390,8 +392,8 @@ class Window(Adw.ApplicationWindow):
             # The real location, in case the path leads through a link.
             real = GLib.filename_display_name(os.path.realpath(folders[0]))
             self.allow_banner.set_title(
-                f"This score includes a file from another folder. "
-                f"Allow it to read “{real}”?")
+                _("This score includes a file from another folder. "
+                  "Allow it to read “{folder}”?").format(folder=real))
         self.allow_banner.set_revealed(bool(folders))
 
     def _on_allow(self, _banner) -> None:
@@ -412,12 +414,12 @@ class Window(Adw.ApplicationWindow):
         """Where the code of a symbol is now, or else a reason why it is not there."""
         if link.file != self._shown.source:
             name = GLib.filename_display_basename(link.file)
-            return None, f"This comes from another file, “{name}”"
+            return None, _("This comes from another file, “{name}”").format(name=name)
         start = offset_of(self._shown.text, link.line, link.character)
         if start is None:
-            return None, "This symbol has no code"  # the score made up the link
+            return None, _("This symbol has no code")  # the score made up the link
         span = self._shown.current_span(*symbol_span(self._shown.text, start))
-        return span, "" if span else "The code for this symbol has been deleted"
+        return span, "" if span else _("The code for this symbol has been deleted")
 
     def _on_score_clicked(self, _preview, link: Link | None) -> None:
         self._clear_highlight()
@@ -432,7 +434,7 @@ class Window(Adw.ApplicationWindow):
     def _on_symbol_chosen(self, preview, link: Link) -> None:
         """Go to the code, since a highlight alone is no use without seeing it."""
         self._on_score_clicked(preview, link)
-        span, _ = self._code_of(link)
+        span, _problem = self._code_of(link)
         if span:
             self.buffer.place_cursor(self.buffer.get_iter_at_offset(span[0]))
             self.view.grab_focus()
@@ -443,7 +445,8 @@ class Window(Adw.ApplicationWindow):
         if span:
             start, end = map(self.buffer.get_iter_at_offset, span)
             code = self.buffer.get_text(start, end, True)
-            description = f"{code}, line {start.get_line() + 1}"
+            description = _("{code}, line {line}").format(
+                code=code, line=start.get_line() + 1)
         preview.announce(description, Gtk.AccessibleAnnouncementPriority.MEDIUM)
 
     def _highlight(self, start: int, end: int) -> None:
@@ -478,8 +481,9 @@ class Window(Adw.ApplicationWindow):
         self.preview.highlight(symbols)
         count = len(symbols)
         set_accessible_description(
-            self.preview, f"{count} highlighted symbol" + ("s" if count > 1 else "")
-            if count else "")
+            self.preview,
+            ngettext("{count} highlighted symbol", "{count} highlighted symbols",
+                     count).format(count=count) if count else "")
         if self._selection_moved:
             self._selection_moved = False
             self.preview.reveal(symbols)
@@ -507,12 +511,12 @@ class Window(Adw.ApplicationWindow):
 
     def _confirm_print(self) -> None:
         dialog = Adw.AlertDialog(
-            heading="Print the Score as Shown?",
-            body="The text has an error, so the score on screen may be incomplete "
-                 "or lack your latest changes. "
-                 "The problems are listed below the editor.")
-        dialog.add_response("cancel", "_Cancel")
-        dialog.add_response("print", "_Print")
+            heading=_("Print the Score as Shown?"),
+            body=_("The text has an error, so the score on screen may be incomplete "
+                   "or lack your latest changes. "
+                   "The problems are listed below the editor."))
+        dialog.add_response("cancel", _("_Cancel"))
+        dialog.add_response("print", _("_Print"))
         dialog.connect("response", lambda _d, response: response == "print"
                        and self._open_print_dialog())
         dialog.present(self)
@@ -523,7 +527,7 @@ class Window(Adw.ApplicationWindow):
                 try:
                     operation.get_error()
                 except GLib.Error as error:
-                    self._error("Could Not Print the Score", error)
+                    self._error(_("Could Not Print the Score"), error)
 
         operation = ScorePrint(self.preview.pages, self.file_name)
         operation.connect("done", done)
@@ -544,12 +548,13 @@ class Window(Adw.ApplicationWindow):
         for item in items:
             where = ""
             if item.line is not None:
-                where = f"Line {item.line}"
+                where = _("Line {line}").format(line=item.line)
                 if self._in_this_file(item):
-                    _, position = self.buffer.get_iter_at_line(item.line - 1)
+                    _found, position = self.buffer.get_iter_at_line(item.line - 1)
                     self.buffer.create_source_mark(None, item.severity, position)
                 else:
-                    where = f"{item.file}, line {item.line}"
+                    where = _("{file}, line {line}").format(
+                        file=item.file, line=item.line)
             row = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6,
                           margin_start=12, margin_end=12)
             icon = Gtk.Image(icon_name=f"dialog-{item.severity}-symbolic")
@@ -562,7 +567,7 @@ class Window(Adw.ApplicationWindow):
             row.append(place)
             row = Gtk.ListBoxRow(child=row, activatable=self._in_this_file(item))
             # Otherwise only the icon tells an error from a warning.
-            kind = {"error": "Error", "warning": "Warning"}[item.severity]
+            kind = {"error": _("Error"), "warning": _("Warning")}[item.severity]
             set_accessible_name(
                 row, ", ".join(filter(None, (kind, item.message, where))))
             self.problems.append(row)
@@ -575,10 +580,12 @@ class Window(Adw.ApplicationWindow):
         errors, warnings = kinds.count("error"), kinds.count("warning")
         parts = []
         if errors:
-            parts.append(f"{errors} error" + ("s" if errors > 1 else ""))
+            parts.append(ngettext(
+                "{count} error", "{count} errors", errors).format(count=errors))
         if warnings:
-            parts.append(f"{warnings} warning" + ("s" if warnings > 1 else ""))
-        summary = ", ".join(parts) or "No problems"
+            parts.append(ngettext(
+                "{count} warning", "{count} warnings", warnings).format(count=warnings))
+        summary = ", ".join(parts) or _("No problems")
         if summary != self._problem_summary:
             self._problem_summary = summary
             self.announce(summary, Gtk.AccessibleAnnouncementPriority.MEDIUM)
@@ -590,8 +597,8 @@ class Window(Adw.ApplicationWindow):
 
     def _on_problem_activated(self, _list, row) -> None:
         item = self._diagnostics[row.get_index()]
-        _, position = self.buffer.get_iter_at_line(item.line - 1)
-        for _ in range((item.column or 1) - 1):
+        _found, position = self.buffer.get_iter_at_line(item.line - 1)
+        for _step in range((item.column or 1) - 1):
             if position.ends_line():
                 break
             position.forward_char()
@@ -602,10 +609,10 @@ class Window(Adw.ApplicationWindow):
     # --- Files ------------------------------------------------------------
 
     def _dialog(self, title: str) -> Gtk.FileDialog:
-        lilypond = Gtk.FileFilter(name="LilyPond Files")
+        lilypond = Gtk.FileFilter(name=_("LilyPond Files"))
         for suffix in ("ly", "ily", "lyi"):
             lilypond.add_suffix(suffix)
-        everything = Gtk.FileFilter(name="All Files")
+        everything = Gtk.FileFilter(name=_("All Files"))
         everything.add_pattern("*")
         filters = Gio.ListStore(item_type=Gtk.FileFilter)
         filters.append(lilypond)
@@ -623,7 +630,7 @@ class Window(Adw.ApplicationWindow):
                 return  # dismissed
             self.get_application().open_file(file)
 
-        self._dialog("Open").open(self, None, chosen)
+        self._dialog(_("Open")).open(self, None, chosen)
 
     def load(self, file: Gio.File) -> None:
         self._loading = True
@@ -641,7 +648,8 @@ class Window(Adw.ApplicationWindow):
             except GLib.Error as error:
                 self._set_engraving(False)
                 self._print_pending = False
-                self._error(f"Could Not Open “{file.get_basename()}”", error)
+                self._error(_("Could Not Open “{name}”").format(
+                    name=file.get_basename()), error)
                 return
             self.source_file = source
             if not reloading:
@@ -649,7 +657,7 @@ class Window(Adw.ApplicationWindow):
                 self._allowed.clear()
                 self._ask_to_allow([])
                 self.preview.get_vadjustment().set_value(0)
-            _, position = self.buffer.get_iter_at_line(cursor_line if reloading else 0)
+            _found, position = self.buffer.get_iter_at_line(cursor_line if reloading else 0)
             self.buffer.place_cursor(position)
             self.buffer.set_modified(False)
             self.banner.set_revealed(False)
@@ -674,7 +682,7 @@ class Window(Adw.ApplicationWindow):
                 return  # dismissed
             self._write(file, then)
 
-        dialog = self._dialog("Save As")
+        dialog = self._dialog(_("Save As"))
         dialog.set_initial_name(self.file_name)
         dialog.save(self, None, chosen)
 
@@ -694,7 +702,8 @@ class Window(Adw.ApplicationWindow):
                                  GtkSource.FileSaverError.EXTERNALLY_MODIFIED):
                     self._confirm_overwrite(target, then)
                 else:
-                    self._error(f"Could Not Save “{target.get_basename()}”", error)
+                    self._error(_("Could Not Save “{name}”").format(
+                        name=target.get_basename()), error)
                 return
             self.banner.set_revealed(False)
             self._watch_file()
@@ -709,11 +718,12 @@ class Window(Adw.ApplicationWindow):
 
     def _confirm_overwrite(self, target: Gio.File, then) -> None:
         dialog = Adw.AlertDialog(
-            heading="Overwrite Newer Version?",
-            body=f"“{target.get_basename()}” was changed by another program. "
-                 "Saving will discard those changes.")
-        dialog.add_response("cancel", "_Cancel")
-        dialog.add_response("overwrite", "_Overwrite")
+            heading=_("Overwrite Newer Version?"),
+            body=_("“{name}” was changed by another program. "
+                   "Saving will discard those changes.").format(
+                       name=target.get_basename()))
+        dialog.add_response("cancel", _("_Cancel"))
+        dialog.add_response("overwrite", _("_Overwrite"))
         dialog.set_response_appearance("overwrite",
                                        Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.connect("response", lambda _d, response: response == "overwrite"
@@ -764,12 +774,13 @@ class Window(Adw.ApplicationWindow):
             self._dispose()
             return Gdk.EVENT_PROPAGATE
         dialog = Adw.AlertDialog(
-            heading="Save Changes?",
-            body=f"“{self.file_name}” has unsaved changes. "
-                 "Changes which are not saved will be permanently lost.")
-        dialog.add_response("cancel", "_Cancel")
-        dialog.add_response("discard", "_Discard")
-        dialog.add_response("save", "_Save")
+            heading=_("Save Changes?"),
+            body=_("“{name}” has unsaved changes. "
+                   "Changes which are not saved will be permanently lost.").format(
+                       name=self.file_name))
+        dialog.add_response("cancel", _("_Cancel"))
+        dialog.add_response("discard", _("_Discard"))
+        dialog.add_response("save", _("_Save"))
         dialog.set_response_appearance("discard", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_response_appearance("save", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("save")

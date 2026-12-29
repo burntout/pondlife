@@ -4,6 +4,7 @@ import cairo
 from gi.repository import Adw, Gdk, GLib, GObject, Graphene, Gtk, Poppler
 
 from .accessible import set_accessible_name
+from .i18n import _
 from .links import Link, link_at, read_links
 from .reading_order import Symbol, nearest, next_vertically, reading_order
 
@@ -141,7 +142,7 @@ class ScorePreview(Gtk.ScrolledWindow):
     def __init__(self):
         super().__init__(hexpand=True, vexpand=True,
                          accessible_role=Gtk.AccessibleRole.GROUP)
-        set_accessible_name(self, "Score")
+        set_accessible_name(self, _("Score"))
         self._documents = []  # keeps the PDF data behind the pages alive
         self._pages = []
         self._links: list[list[Link]] = []  # for each page
@@ -225,7 +226,8 @@ class ScorePreview(Gtk.ScrolledWindow):
         while len(self._widgets) > len(self._pages):
             self._box.remove(self._widgets.pop())
         for number, widget in enumerate(self._widgets, 1):
-            set_accessible_name(widget, f"Page {number} of {len(self._widgets)}")
+            set_accessible_name(widget, _("Page {number} of {total}").format(
+                number=number, total=len(self._widgets)))
         self._show_current(self.has_focus())
         self._update()
 
@@ -259,7 +261,7 @@ class ScorePreview(Gtk.ScrolledWindow):
     def _area(self, page: int, link: Link) -> tuple[float, float, float, float]:
         """The edges of a symbol, in the coordinates of the scrolled content."""
         widget = self._widgets[page]
-        _, corner = widget.compute_point(self._box, Graphene.Point())
+        _found, corner = widget.compute_point(self._box, Graphene.Point())
         x, y, zoom = corner.x + MARGIN, corner.y + MARGIN, widget.zoom
         return (x + link.left * zoom, y + link.top * zoom,
                 x + link.right * zoom, y + link.bottom * zoom)
