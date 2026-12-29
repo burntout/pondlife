@@ -6,7 +6,7 @@ A GNOME (GTK 4, libadwaita) editor for LilyPond files with a live score preview.
 
 Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
 
-    sudo apt install ./pondlife_0.4.0_all.deb
+    sudo apt install ./pondlife_0.5.0_all.deb
 
 `apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
