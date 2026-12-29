@@ -1,7 +1,7 @@
 """A scrolling, zoomable view of engraved PDF pages."""
 
 import cairo
-from gi.repository import Gdk, GLib, GObject, Gtk, Poppler
+from gi.repository import Gdk, GLib, GObject, Graphene, Gtk, Poppler
 
 from .links import Link, link_at, read_links
 
@@ -161,6 +161,31 @@ class ScorePreview(Gtk.ScrolledWindow):
         """Mark these symbols, each a page index and a link, and no others."""
         for index, widget in enumerate(self._widgets):
             widget.highlight([link for page, link in symbols if page == index])
+
+    def reveal(self, symbols: list[tuple[int, Link]]) -> None:
+        """Scroll to the first of these symbols, unless one is in view already."""
+        areas = [self._area(page, link) for page, link in symbols]
+        across, down = self.get_hadjustment(), self.get_vadjustment()
+        if not areas or any(
+            left < across.get_value() + across.get_page_size()
+            and right > across.get_value()
+            and top < down.get_value() + down.get_page_size()
+            and bottom > down.get_value()
+            for left, top, right, bottom in areas
+        ):
+            return
+        left, top, right, bottom = areas[0]
+        across.clamp_page(left - MARGIN, right + MARGIN)
+        # A third of the way down, which leaves the music that follows in view.
+        down.set_value(top - down.get_page_size() / 3)
+
+    def _area(self, page: int, link: Link) -> tuple[float, float, float, float]:
+        """The edges of a symbol, in the coordinates of the scrolled content."""
+        widget = self._widgets[page]
+        _, corner = widget.compute_point(self._box, Graphene.Point())
+        x, y, zoom = corner.x + MARGIN, corner.y + MARGIN, widget.zoom
+        return (x + link.left * zoom, y + link.top * zoom,
+                x + link.right * zoom, y + link.bottom * zoom)
 
     def zoom_by(self, factor: float) -> None:
         self._zoom = min(MAX_ZOOM, max(MIN_ZOOM, self.zoom * factor))

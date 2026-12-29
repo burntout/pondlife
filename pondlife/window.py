@@ -47,6 +47,7 @@ class Window(Adw.ApplicationWindow):
         self._shown = Snapshot()  # the text that the visible score was made from
         self._symbols = SymbolIndex([], self._shown)  # of the visible score
         self._selection_id = 0
+        self._selection_moved = False  # by the user, and not by a new score
         self._length = 0  # of the text, in characters
         self._last_toast: Adw.Toast | None = None
         self._diagnostics: list[Diagnostic] = []
@@ -393,6 +394,7 @@ class Window(Adw.ApplicationWindow):
 
     def _on_mark_set(self, buffer, _position, mark) -> None:
         if mark in (buffer.get_insert(), buffer.get_selection_bound()):
+            self._selection_moved = True
             self._queue_selection()
 
     def _queue_selection(self, *_args) -> None:
@@ -406,6 +408,9 @@ class Window(Adw.ApplicationWindow):
         symbols = self._symbols.symbols_in(
             *(position.get_offset() for position in bounds)) if bounds else []
         self.preview.highlight(symbols)
+        if self._selection_moved:
+            self._selection_moved = False
+            self.preview.reveal(symbols)
         return GLib.SOURCE_REMOVE
 
     def _toast(self, title: str) -> None:
