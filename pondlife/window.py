@@ -8,6 +8,7 @@ from .accessible import set_accessible_name
 from .diagnostics import Diagnostic
 from .engraver import Engraver, Result
 from .links import Link
+from .overlay_controls import OverlayControls
 from .preview import ScorePreview
 from .printing import ScorePrint
 from .selection import SymbolIndex
@@ -183,9 +184,7 @@ class Window(Adw.ApplicationWindow):
         self.stack.add_named(self.placeholder, "placeholder")
         self.stack.add_named(self.preview, "score")
 
-        zoom = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.END,
-                       margin_end=24, margin_bottom=24)
-        zoom.add_css_class("linked")
+        zoom = OverlayControls(self.stack)
         for button in (
             _button("zoom-out-symbolic", "Zoom Out", "win.zoom-out"),
             _button("zoom-fit-best-symbolic", "Fit Width", "win.zoom-fit"),
