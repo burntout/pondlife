@@ -47,10 +47,15 @@ class Window(Adw.ApplicationWindow):
         header.pack_start(_button("document-new-symbolic", "New Window", "app.new"))
         menu = Gio.Menu()
         section = Gio.Menu()
+        section.append("Save _As…", "win.save-as")
+        menu.append_section(None, section)
+        section = Gio.Menu()
         section.append("_About PondLife", "app.about")
         menu.append_section(None, section)
         header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", primary=True,
                                        tooltip_text="Main Menu", menu_model=menu))
+        header.pack_end(Gtk.Button(label="Save", action_name="win.save",
+                                   tooltip_text="Save"))
 
         toolbar_view = Adw.ToolbarView(content=self._build_editor())
         toolbar_view.add_top_bar(header)
@@ -71,6 +76,8 @@ class Window(Adw.ApplicationWindow):
     def _add_actions(self) -> None:
         for name, handler in {
             "open": self._choose_open,
+            "save": self.save,
+            "save-as": self.save_as,
         }.items():
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda *_, run=handler: run())
@@ -161,6 +168,38 @@ class Window(Adw.ApplicationWindow):
 
         GtkSource.FileLoader(buffer=self.buffer, file=source).load_async(
             GLib.PRIORITY_DEFAULT, None, None, None, loaded)
+
+    def save(self) -> None:
+        if self.location:
+            self._write(self.location)
+        else:
+            self.save_as()
+
+    def save_as(self) -> None:
+        def chosen(dialog, result):
+            try:
+                file = dialog.save_finish(result)
+            except GLib.Error:
+                return  # dismissed
+            self._write(file)
+
+        dialog = self._dialog("Save As")
+        dialog.set_initial_name(self.file_name)
+        dialog.save(self, None, chosen)
+
+    def _write(self, target: Gio.File) -> None:
+        saver = GtkSource.FileSaver.new_with_target(
+            self.buffer, self.source_file, target)
+
+        def saved(saver, result):
+            try:
+                saver.save_finish(result)
+            except GLib.Error as error:
+                self._error(f"Could Not Save “{target.get_basename()}”", error)
+                return
+            self._sync_title()
+
+        saver.save_async(GLib.PRIORITY_DEFAULT, None, None, None, saved)
 
     # --- Closing ----------------------------------------------------------
 
