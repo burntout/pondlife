@@ -2,6 +2,12 @@
 
 A GNOME (GTK 4, libadwaita) editor for LilyPond files with a live score preview.
 
+![The code of a melody beside its score. Two selected bars are highlighted in both.](docs/screenshots/editing.png)
+
+The syntax help (F1) lists the major LilyPond syntax, with examples to copy:
+
+![A search for “repeat” in the syntax help, beside the code and the score.](docs/screenshots/syntax-help.png)
+
 ## Install
 
 Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
