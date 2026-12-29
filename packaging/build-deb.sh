@@ -15,6 +15,7 @@ install -Dm755 packaging/pondlife "$root/usr/bin/pondlife"
 install -Dm644 "data/$id.desktop" "$root/usr/share/applications/$id.desktop"
 install -Dm644 "data/$id.metainfo.xml" "$root/usr/share/metainfo/$id.metainfo.xml"
 install -Dm644 "data/$id.svg" "$root/usr/share/icons/hicolor/scalable/apps/$id.svg"
+install -Dm644 "data/$id-symbolic.svg" "$root/usr/share/icons/hicolor/symbolic/apps/$id-symbolic.svg"
 cat > "$root/DEBIAN/control" <<END
 Package: pondlife
 Version: $version
