@@ -83,8 +83,7 @@ class Window(Adw.ApplicationWindow):
     def _build(self) -> None:
         self.title = Adw.WindowTitle()
         header = Adw.HeaderBar(title_widget=self.title)
-        header.pack_start(Gtk.Button(label="Open", action_name="win.open",
-                                     tooltip_text="Open a File"))
+        header.pack_start(_button("document-open-symbolic", "Open", "win.open"))
         header.pack_start(_button("document-new-symbolic", "New Window", "app.new"))
         menu = Gio.Menu()
         section = Gio.Menu()
@@ -97,8 +96,7 @@ class Window(Adw.ApplicationWindow):
         menu.append_section(None, section)
         header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", primary=True,
                                        tooltip_text="Main Menu", menu_model=menu))
-        header.pack_end(Gtk.Button(label="Save", action_name="win.save",
-                                   tooltip_text="Save"))
+        header.pack_end(_button("document-save-symbolic", "Save", "win.save"))
         header.pack_end(_button("document-print-symbolic", "Print", "win.print"))
         header.pack_end(Gtk.ToggleButton(
             icon_name="help-browser-symbolic", tooltip_text="Syntax Help",
