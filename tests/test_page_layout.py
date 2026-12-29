@@ -110,3 +110,25 @@ def test_automatic_removes_the_setting():
     text = '\\version "2.24.0"\n\n{ c1 }\n'
     assert change(change(text, "staff_size", 17), "staff_size", None) == text
     assert change("#(set-global-staff-size 20) { c1 }", "staff_size", None) == "{ c1 }"
+
+
+def test_lines_per_page_shares_the_paper_block():
+    text = "\\paper {\n  indent = 0\n}\n{ c1 }\n"
+    result = change(text, "lines_per_page", 3)
+    assert result == (
+        "\\paper {\n  systems-per-page = 3\n  indent = 0\n}\n{ c1 }\n")
+    assert change(result, "lines_per_page", None) == text
+
+
+def test_a_paper_block_for_the_lines_per_page_alone_is_removed_with_it():
+    text = '\\version "2.24.0"\n\n{ c1 }\n'
+    result = change(text, "lines_per_page", 3)
+    assert result != text
+    assert change(result, "lines_per_page", None) == text
+
+
+def test_lines_per_page_as_scheme():
+    text = "\\paper { max-systems-per-page = 9 systems-per-page = #4 }"
+    assert read(text).lines_per_page == 4
+    assert change(text, "lines_per_page", 5) == (
+        "\\paper { max-systems-per-page = 9 systems-per-page = 5 }")

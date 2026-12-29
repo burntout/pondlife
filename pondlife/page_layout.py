@@ -33,6 +33,7 @@ class PageLayout:
     orientation: str | None = PORTRAIT
     # None stands for LilyPond's own choice from here on.
     staff_size: float | None = None
+    lines_per_page: int | None = None
 
 
 def read(text: str) -> PageLayout | None:
@@ -44,6 +45,7 @@ def read(text: str) -> PageLayout | None:
     return PageLayout(
         orientation=score.orientation(),
         staff_size=score.staff_size(),
+        lines_per_page=score.lines_per_page(),
     )
 
 
@@ -148,6 +150,27 @@ class _Score:
             return [self._add_outside(f"#(set-global-staff-size {value:g})")]
         return [self._replace_value(item, match, f"{value:g}") for item, match in sizes]
 
+    # --- Lines per page ---------------------------------------------------
+
+    def lines_per_page(self) -> int | None:
+        for _item, value in self._assignments("systems-per-page"):
+            match = re.fullmatch(r"#?([0-9]+)", value)
+            return int(match[1]) if match else None
+        return None
+
+    def set_lines_per_page(self, value: int | None) -> list[Edit]:
+        found = [item for item, _value in self._assignments("systems-per-page")]
+        if value is None:
+            # A block that was added only for this setting goes too.
+            return [self._remove(
+                item.parent if self._is_all_of(item.parent, item) else item)
+                for item in found]
+        code = f"systems-per-page = {value}"
+        edits = [Edit(item.start, item.end, code) for item in found]
+        if not any(_is_global(item) for item in found):
+            edits.append(self._add_to_paper(code))
+        return edits
+
     # --- Finding and adding code ------------------------------------------
 
     def _assignments(self, name: str) -> list[tuple[Expression, str]]:
@@ -168,6 +191,10 @@ class _Score:
                               self.text[start:end]))
         found.sort(key=lambda item: not _is_global(item[0]))
         return found
+
+    def _is_all_of(self, block: Block, item: Expression) -> bool:
+        inside = self.text[block.open:item.start] + self.text[item.end:block.end - 1]
+        return not inside.strip()
 
     def _add_to_paper(self, code: str) -> Edit:
         """Add a setting that applies to the whole file."""
