@@ -83,8 +83,8 @@ bugs in the Linux kernel, or in the PDF library that displays the result.
 | Ctrl+N, Ctrl+O | New window, open |
 | Ctrl+S, Ctrl+Shift+S | Save, save as |
 | Ctrl+P | Print the score |
-| F1 | Show or hide the syntax help |
-| F5 | Refresh the score |
+| F1 or F9 | Show or hide the syntax help |
+| F5 or Ctrl+R | Refresh the score |
 | Ctrl+plus, Ctrl+minus, Ctrl+0 | Zoom in, zoom out, fit width |
 
 ## Develop
