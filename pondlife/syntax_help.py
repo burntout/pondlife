@@ -62,4 +62,13 @@ class SyntaxHelp(Gtk.Box):
                             subtitle=GLib.markup_escape_text(entry.code),
                             activatable=False)
         row.add_css_class("syntax-example")
+        copy = Gtk.Button(icon_name="edit-copy-symbolic", tooltip_text="Copy",
+                          valign=Gtk.Align.CENTER)
+        copy.add_css_class("flat")
+        copy.connect("clicked", self._copy, entry.code)
+        row.add_suffix(copy)
         return row
+
+    def _copy(self, _button, code: str) -> None:
+        self.get_clipboard().set(code)
+        self.get_root().toasts.add_toast(Adw.Toast(title="Copied to clipboard"))
