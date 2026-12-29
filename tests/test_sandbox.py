@@ -97,6 +97,27 @@ def test_symbolic_link_to_folder(home):
     assert result.ok, result.log
 
 
+@pytest.mark.parametrize("written", ["../common", "../link", "inner", "{home}/link"])
+def test_include_from_another_folder_needs_permission(home, written):
+    (home / "common").mkdir()
+    (home / "common" / "b.ily").write_text("tune = { c'1 }\n")
+    (home / "link").symlink_to(home / "common")
+    (home / "scores" / "inner").symlink_to(home / "common")
+    text = (
+        f'\\version "2.24.0"\n\\include "{written.format(home=home)}/b.ily"\n'
+        '\\include "missing.ily"\n\\score { \\tune }\n'
+    )
+    folder = str(home / "scores")
+    (result,) = engrave((text, "a.ly", folder))
+    assert not result.ok
+    assert [os.path.realpath(f) for f in result.blocked] == [str(home / "common")]
+
+    text = text.replace('\\include "missing.ily"\n', "")
+    (result,) = engrave((text, "a.ly", folder, result.blocked))
+    assert result.ok, result.log
+    assert not result.blocked
+
+
 def test_nothing_runs_without_a_working_sandbox(home, tmp_path, monkeypatch):
     broken = tmp_path / "bin"
     broken.mkdir()

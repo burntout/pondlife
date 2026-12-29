@@ -1,5 +1,7 @@
 """The main window: source editor on the left, engraved score on the right."""
 
+import os
+
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource, Pango
 
 from .diagnostics import Diagnostic
@@ -35,6 +37,8 @@ class Window(Adw.ApplicationWindow):
         self._saving = False
         self._has_score = False
         self._diagnostics: list[Diagnostic] = []
+        self._allowed: list[str] = []  # folders that this score may also read
+        self._blocked = ""  # folder that the user is being asked about
         self._engraver = Engraver(self._on_engraved)
 
         self._build()
@@ -84,6 +88,10 @@ class Window(Adw.ApplicationWindow):
                                  button_label="Reload")
         self.banner.connect("button-clicked", lambda *_: self.load(self.location))
 
+        # No markup, since the folder's name goes into the title.
+        self.allow_banner = Adw.Banner(button_label="Allow", use_markup=False)
+        self.allow_banner.connect("button-clicked", self._on_allow)
+
         paned = Gtk.Paned(position=560, shrink_start_child=False,
                           shrink_end_child=False,
                           start_child=self._build_editor(),
@@ -102,6 +110,7 @@ class Window(Adw.ApplicationWindow):
         toolbar_view = Adw.ToolbarView(content=self.split)
         toolbar_view.add_top_bar(header)
         toolbar_view.add_top_bar(self.banner)
+        toolbar_view.add_top_bar(self.allow_banner)
         self.toasts = Adw.ToastOverlay(child=toolbar_view)
         self.set_content(self.toasts)
 
@@ -245,12 +254,14 @@ class Window(Adw.ApplicationWindow):
         folder = self.location.get_parent() if self.location else None
         self.spinner.start()
         self._engraver.start(self.text, self.file_name,
-                             folder.get_path() if folder else None)
+                             folder.get_path() if folder else None,
+                             self._allowed)
         return GLib.SOURCE_REMOVE
 
     def _on_engraved(self, result: Result) -> None:
         self.spinner.stop()
         self._show_problems(result.diagnostics)
+        self._ask_to_allow(result.blocked)
         # LilyPond often emits a mangled score for text that has an error, which
         # is the normal state halfway through typing. Keep the last good score
         # then, and show the partial one only when there is nothing better.
@@ -267,6 +278,22 @@ class Window(Adw.ApplicationWindow):
             self._show_placeholder(
                 "dialog-error-symbolic", "Could Not Engrave the Score",
                 "The problems are listed below the editor.")
+
+    def _ask_to_allow(self, folders: list[str]) -> None:
+        self._blocked = folders[0] if folders else ""
+        if folders:
+            # The real location, in case the path leads through a link.
+            real = GLib.filename_display_name(os.path.realpath(folders[0]))
+            self.allow_banner.set_title(
+                f"This score includes a file from another folder. "
+                f"Allow it to read “{real}”?")
+        self.allow_banner.set_revealed(bool(folders))
+
+    def _on_allow(self, _banner) -> None:
+        if self._blocked:
+            self._allowed.append(self._blocked)
+            self._ask_to_allow([])
+            self.render()
 
     def _show_placeholder(self, icon: str, title: str, description: str) -> None:
         self.placeholder.set_icon_name(icon)
@@ -367,6 +394,8 @@ class Window(Adw.ApplicationWindow):
             self.source_file = source
             if not reloading:
                 self._has_score = False
+                self._allowed.clear()
+                self._ask_to_allow([])
                 self.preview.get_vadjustment().set_value(0)
             _, position = self.buffer.get_iter_at_line(cursor_line if reloading else 0)
             self.buffer.place_cursor(position)

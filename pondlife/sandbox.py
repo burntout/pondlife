@@ -6,6 +6,7 @@ engraving needs, so anything not listed here does not exist for that code.
 """
 
 import os
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -23,6 +24,11 @@ _USER_FONTS = (
 )
 # Of a LilyPond that is installed outside /usr, such as an unpacked release.
 _INSTALLATION = ("bin", "lib", "lib64", "libexec", "share/lilypond", "share/guile")
+
+_NOT_FOUND = re.compile(
+    r"cannot find file: `(?P<name>[^\n]+?)'\s*"
+    r"\((?:search|load) path: `(?P<dirs>[^\n]*?)'"
+)
 
 
 def available() -> bool:
@@ -42,16 +48,24 @@ def _is_shared(folder: Path) -> bool:
     return any(place.resolve().is_relative_to(folder) for place in places)
 
 
+def _inside(path: Path, folders: list[Path]) -> bool:
+    return any(path.is_relative_to(folder) for folder in folders)
+
+
 def _read_only(source: Path | str, target: Path | str | None = None) -> list[str]:
     return ["--ro-bind-try", str(source), str(target or source)]
 
 
-def _folder(folder: str) -> list[str]:
+def _folder(folder: str, mounted: list[Path]) -> list[str]:
     """Options that make a folder of scores readable."""
     real = Path(folder).resolve()
     # The path as written may lead through a symbolic link that does not exist
-    # in the sandbox, so the folder appears under both names.
-    targets = dict.fromkeys((real, Path(os.path.normpath(folder))))
+    # in the sandbox, so the folder appears under both names. A link inside a
+    # mounted folder does exist there.
+    targets = [real]
+    written = Path(os.path.normpath(folder))
+    if written != real and not _inside(written, mounted):
+        targets.append(written)
     if not _is_shared(real):
         return [o for target in targets for o in _read_only(real, target)]
     try:
@@ -113,9 +127,9 @@ def wrap(command: list[str], source: Path, output: Path,
     mounted: list[Path] = []
     for folder in sorted(folders, key=lambda f: len(Path(f).resolve().parts)):
         real = Path(folder).resolve()
-        if any(real.is_relative_to(other) for other in mounted):
+        if _inside(real, mounted):
             continue
-        options += _folder(folder)
+        options += _folder(folder, mounted)
         if not _is_shared(real):
             mounted.append(real)
 
@@ -124,3 +138,27 @@ def wrap(command: list[str], source: Path, output: Path,
                 "--chdir", str(source)]
     # An absolute path, since the search would use environment()'s PATH.
     return [shutil.which("bwrap") or "bwrap", *options, "--", str(program), *command[1:]]
+
+
+def blocked_folders(log: str, folders: list[str], scratch: Path) -> list[str]:
+    """Folders of files that LilyPond missed only because of the sandbox.
+
+    The log is under the control of the score, so this is a question to put to
+    the user and not a reason to allow anything.
+    """
+    found = []
+    for match in _NOT_FOUND.finditer(log):
+        # LilyPond prints the folders it searched. A folder name containing a
+        # colon is split wrongly there, hence also the known ones.
+        for start in [*match["dirs"].split(":"), *folders]:
+            if not start.startswith("/") or Path(start).is_relative_to(scratch):
+                continue
+            file = Path(start, match["name"])
+            folder = os.path.normpath(file.parent)
+            try:
+                missed = file.is_file()
+            except (OSError, ValueError):
+                continue
+            if missed and folder not in (*folders, *found):
+                found.append(folder)
+    return found

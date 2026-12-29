@@ -41,6 +41,10 @@ sandbox, and does not engrave at all if the sandbox is unavailable. In it, a sco
   open file with its subfolders, but no other files of yours;
 - can write only to temporary folders that are deleted after each run.
 
+If a score includes a file from another folder, PondLife asks before it makes that
+folder and its subfolders readable. The permission covers only that window, and ends
+when you close it or open another file in it.
+
 If the open file is directly in your home folder or in `/tmp`, only the LilyPond
 files (`.ly`, `.ily`, `.lyi`) directly in that folder are readable, not the rest.
 
