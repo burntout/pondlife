@@ -67,10 +67,10 @@ with chord names, repeat endings and a coda. It needs no other files:
   the print dialog. Pages keep their engraved size, and shrink only if the paper is
   too small. Recent edits are engraved first; if the text has an error, PondLife
   asks before it prints the score on screen.
-- The page layout panel (Ctrl+Shift+P) turns the page to portrait or landscape. It
-  changes the code itself, so the score looks the same in other programs, and Undo
-  reverses it. It changes every place in the file that sets the same thing, but does
-  not see settings in included files.
+- The page layout panel (Ctrl+Shift+P) turns the page to portrait or landscape, and sets
+  the size of the staves. It changes the code itself, so the score looks the same in
+  other programs, and Undo reverses it. It changes every place in the file that sets the
+  same thing, but does not see settings in included files.
 - Press F1 for a list of the major LilyPond syntax, with an example of each,
   and type to search it. The button beside an example copies it.
 

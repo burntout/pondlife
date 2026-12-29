@@ -96,3 +96,17 @@ def test_unmatched_brackets(text):
 ])
 def test_brackets_that_match(text):
     assert read(text) is not None
+
+
+def test_the_staff_size_goes_before_the_paper_block():
+    text = '\\version "2.24.0"\n\\paper { indent = 0 }\n{ c1 }\n'
+    result = change(text, "staff_size", 17)
+    assert result == ('\\version "2.24.0"\n\n#(set-global-staff-size 17)\n'
+                      '\\paper { indent = 0 }\n{ c1 }\n')
+    assert "size 17.5)" in change(result, "staff_size", 17.5)
+
+
+def test_automatic_removes_the_setting():
+    text = '\\version "2.24.0"\n\n{ c1 }\n'
+    assert change(change(text, "staff_size", 17), "staff_size", None) == text
+    assert change("#(set-global-staff-size 20) { c1 }", "staff_size", None) == "{ c1 }"
