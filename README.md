@@ -91,3 +91,9 @@ bugs in the Linux kernel, or in the PDF library that displays the result.
 
     python3 -m pytest             # needs python3-pytest
     packaging/build-deb.sh        # writes dist/
+
+For each release, after changing the version, retake the screenshots. A test fails until
+this is done. To show a new feature, add a scene to the script. It needs `xvfb` and
+`xauth`:
+
+    xvfb-run -a -s "-screen 0 2600x1800x24" packaging/take-screenshots.py
