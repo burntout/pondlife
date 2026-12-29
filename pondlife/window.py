@@ -1,6 +1,6 @@
 """The main window: a LilyPond source editor."""
 
-from gi.repository import Adw, Gdk, Gio, Gtk, GtkSource
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, GtkSource
 
 UNTITLED = "Untitled.ly"
 TEMPLATE = """\\version "2.24.0"
@@ -20,8 +20,11 @@ def _button(icon: str, tooltip: str, action: str) -> Gtk.Button:
 class Window(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, default_width=800, default_height=800)
+        self.source_file = GtkSource.File()
+        self._loading = False
 
         self._build()
+        self._add_actions()
         style = Adw.StyleManager.get_default()
         self._style_handler = style.connect("notify::dark", self._sync_scheme)
         self._sync_scheme()
@@ -39,6 +42,8 @@ class Window(Adw.ApplicationWindow):
     def _build(self) -> None:
         self.title = Adw.WindowTitle()
         header = Adw.HeaderBar(title_widget=self.title)
+        header.pack_start(Gtk.Button(label="Open", action_name="win.open",
+                                     tooltip_text="Open a File"))
         header.pack_start(_button("document-new-symbolic", "New Window", "app.new"))
         menu = Gio.Menu()
         section = Gio.Menu()
@@ -63,18 +68,99 @@ class Window(Adw.ApplicationWindow):
         )
         return Gtk.ScrolledWindow(child=self.view, width_request=280)
 
+    def _add_actions(self) -> None:
+        for name, handler in {
+            "open": self._choose_open,
+        }.items():
+            action = Gio.SimpleAction.new(name, None)
+            action.connect("activate", lambda *_, run=handler: run())
+            self.add_action(action)
+
     # --- State ------------------------------------------------------------
+
+    @property
+    def location(self) -> Gio.File | None:
+        return self.source_file.get_location()
+
+    @property
+    def text(self) -> str:
+        return self.buffer.get_text(*self.buffer.get_bounds(), True)
+
+    @property
+    def is_blank(self) -> bool:
+        return (self.location is None and not self.buffer.get_modified()
+                and not self._loading)
+
+    @property
+    def file_name(self) -> str:
+        return self.location.get_basename() if self.location else UNTITLED
 
     def _sync_title(self, *_args) -> None:
         dirty = "• " if self.buffer.get_modified() else ""
-        self.title.set_title(dirty + UNTITLED)
-        self.set_title(f"{UNTITLED} – PondLife")
+        self.title.set_title(dirty + self.file_name)
+        folder = self.location.get_parent() if self.location else None
+        path = folder.get_parse_name() if folder else ""
+        home = GLib.get_home_dir()
+        if path == home or path.startswith(home + "/"):
+            path = "~" + path[len(home):]
+        self.title.set_subtitle(path)
+        self.set_title(f"{self.file_name} – PondLife")
 
     def _sync_scheme(self, *_args) -> None:
         dark = Adw.StyleManager.get_default().get_dark()
         manager = GtkSource.StyleSchemeManager.get_default()
         self.buffer.set_style_scheme(
             manager.get_scheme("Adwaita-dark" if dark else "Adwaita"))
+
+    def _error(self, heading: str, error: GLib.Error) -> None:
+        dialog = Adw.AlertDialog(heading=heading, body=error.message)
+        dialog.add_response("close", "_Close")
+        dialog.present(self)
+
+    # --- Files ------------------------------------------------------------
+
+    def _dialog(self, title: str) -> Gtk.FileDialog:
+        lilypond = Gtk.FileFilter(name="LilyPond Files")
+        for suffix in ("ly", "ily", "lyi"):
+            lilypond.add_suffix(suffix)
+        everything = Gtk.FileFilter(name="All Files")
+        everything.add_pattern("*")
+        filters = Gio.ListStore(item_type=Gtk.FileFilter)
+        filters.append(lilypond)
+        filters.append(everything)
+        dialog = Gtk.FileDialog(title=title, filters=filters)
+        if self.location:
+            dialog.set_initial_folder(self.location.get_parent())
+        return dialog
+
+    def _choose_open(self) -> None:
+        def chosen(dialog, result):
+            try:
+                file = dialog.open_finish(result)
+            except GLib.Error:
+                return  # dismissed
+            self.get_application().open_file(file)
+
+        self._dialog("Open").open(self, None, chosen)
+
+    def load(self, file: Gio.File) -> None:
+        self._loading = True
+        source = GtkSource.File(location=file)
+
+        def loaded(loader, result):
+            self._loading = False
+            try:
+                loader.load_finish(result)
+            except GLib.Error as error:
+                self._error(f"Could Not Open “{file.get_basename()}”", error)
+                return
+            self.source_file = source
+            self.buffer.place_cursor(self.buffer.get_start_iter())
+            self.buffer.set_modified(False)
+            self._sync_title()
+
+        GtkSource.FileLoader(buffer=self.buffer, file=source).load_async(
+            GLib.PRIORITY_DEFAULT, None, None, None, loaded)
 
     # --- Closing ----------------------------------------------------------
 
