@@ -27,6 +27,7 @@ sources you do not trust.
 | Ctrl+N, Ctrl+O | New window, open |
 | Ctrl+S, Ctrl+Shift+S | Save, save as |
 | F5 | Refresh the score |
+| Ctrl+plus, Ctrl+minus, Ctrl+0 | Zoom in, zoom out, fit width |
 
 ## Develop
 

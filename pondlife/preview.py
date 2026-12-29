@@ -1,7 +1,7 @@
-"""A scrolling view of engraved PDF pages."""
+"""A scrolling, zoomable view of engraved PDF pages."""
 
 import cairo
-from gi.repository import GLib, Gtk, Poppler
+from gi.repository import Gdk, GLib, Gtk, Poppler
 
 MARGIN = 18
 SPACING = 18
@@ -66,6 +66,7 @@ class ScorePreview(Gtk.ScrolledWindow):
         self._documents = []  # keeps the PDF data behind the pages alive
         self._pages = []
         self._widgets: list[_Page] = []
+        self._zoom: float | None = None  # None means fit to width
         self._update_id = 0
         self._box = Gtk.Box(
             orientation=Gtk.Orientation.VERTICAL,
@@ -82,9 +83,20 @@ class ScorePreview(Gtk.ScrolledWindow):
         self.get_vadjustment().connect("value-changed", self._queue_update)
         self.connect("notify::scale-factor", self._queue_update)
 
+        scroll = Gtk.EventControllerScroll(
+            flags=Gtk.EventControllerScrollFlags.VERTICAL,
+            propagation_phase=Gtk.PropagationPhase.CAPTURE,
+        )
+        scroll.connect("scroll", self._on_scroll)
+        self.add_controller(scroll)
+
     @property
     def page_count(self) -> int:
         return len(self._pages)
+
+    @property
+    def zoom(self) -> float:
+        return self._zoom or self._fit_zoom()
 
     def show_pdfs(self, pdfs: list[bytes]) -> None:
         """Replace the pages in place, which preserves the scroll position."""
@@ -105,12 +117,26 @@ class ScorePreview(Gtk.ScrolledWindow):
             self._box.remove(self._widgets.pop())
         self._update()
 
+    def zoom_by(self, factor: float) -> None:
+        self._zoom = min(MAX_ZOOM, max(MIN_ZOOM, self.zoom * factor))
+        self._update()
+
+    def zoom_fit(self) -> None:
+        self._zoom = None
+        self._update()
+
     def _fit_zoom(self) -> float:
         if not self._pages:
             return 1.0
         widest = max(page.get_size()[0] for page in self._pages)
         available = self.get_hadjustment().get_page_size() - 2 * MARGIN
         return min(MAX_ZOOM, max(MIN_ZOOM, available / widest))
+
+    def _on_scroll(self, controller, _dx, dy) -> bool:
+        if not controller.get_current_event_state() & Gdk.ModifierType.CONTROL_MASK:
+            return False
+        self.zoom_by(1.1**-dy)
+        return True
 
     def _queue_update(self, *_args) -> None:
         # Resizing inside a layout pass is not allowed, so wait for idle.
@@ -121,7 +147,7 @@ class ScorePreview(Gtk.ScrolledWindow):
         if self._update_id:
             GLib.source_remove(self._update_id)
             self._update_id = 0
-        zoom = self._fit_zoom()
+        zoom = self.zoom
         adjustment = self.get_vadjustment()
         extent = max(adjustment.get_page_size(), 1)
         # Rasterise one viewport beyond each edge, and free everything else.

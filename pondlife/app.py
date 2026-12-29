@@ -14,6 +14,9 @@ ACCELS = {
     "win.save": ["<Control>s"],
     "win.save-as": ["<Control><Shift>s"],
     "win.render": ["F5"],
+    "win.zoom-in": ["<Control>plus", "<Control>equal", "<Control>KP_Add"],
+    "win.zoom-out": ["<Control>minus", "<Control>KP_Subtract"],
+    "win.zoom-fit": ["<Control>0"],
     "window.close": ["<Control>w"],
 }
 
