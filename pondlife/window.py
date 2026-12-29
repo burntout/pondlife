@@ -132,7 +132,8 @@ class Window(Adw.ApplicationWindow):
         language = GtkSource.LanguageManager.get_default().get_language("lilypond")
         self.buffer = GtkSource.Buffer(language=language)
         # A tag changes neither the text nor the undo history.
-        self.highlight = self.buffer.create_tag("clicked-symbol")
+        self.highlight = self.buffer.create_tag(
+            "clicked-symbol", background="#f9f06b", foreground="#241f31")
         self.highlight_mark = self.buffer.create_mark(
             None, self.buffer.get_start_iter(), True)
         self.view = GtkSource.View(
@@ -245,9 +246,8 @@ class Window(Adw.ApplicationWindow):
     def _sync_scheme(self, *_args) -> None:
         dark = Adw.StyleManager.get_default().get_dark()
         manager = GtkSource.StyleSchemeManager.get_default()
-        scheme = manager.get_scheme("Adwaita-dark" if dark else "Adwaita")
-        self.buffer.set_style_scheme(scheme)
-        scheme.get_style("search-match").apply(self.highlight)
+        self.buffer.set_style_scheme(
+            manager.get_scheme("Adwaita-dark" if dark else "Adwaita"))
 
     def _error(self, heading: str, error: GLib.Error) -> None:
         dialog = Adw.AlertDialog(heading=heading, body=error.message)
@@ -370,6 +370,8 @@ class Window(Adw.ApplicationWindow):
             self._toast("The code for this symbol has been deleted")
 
     def _highlight(self, start: int, end: int) -> None:
+        # Above the syntax colours, which GtkSourceView adds as it needs them.
+        self.highlight.set_priority(self.buffer.get_tag_table().get_size() - 1)
         first = self.buffer.get_iter_at_offset(start)
         self.buffer.apply_tag(self.highlight, first,
                               self.buffer.get_iter_at_offset(end))
