@@ -6,13 +6,16 @@ from .window import Window
 ACCELS = {
     "app.new": ["<Control>n"],
     "app.quit": ["<Control>q"],
+    "win.open": ["<Control>o"],
     "window.close": ["<Control>w"],
 }
 
 
 class Application(Adw.Application):
     def __init__(self):
-        super().__init__(application_id=APP_ID)
+        super().__init__(
+            application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_OPEN
+        )
         GLib.set_application_name("PondLife")
 
     def do_startup(self):
@@ -31,6 +34,21 @@ class Application(Adw.Application):
 
     def do_activate(self):
         (self.get_active_window() or Window(self)).present()
+
+    def do_open(self, files, _count, _hint):
+        for file in files:
+            self.open_file(file)
+
+    def open_file(self, file: Gio.File) -> None:
+        """Show an already open file, reuse a blank window, or open a new one."""
+        windows = [w for w in self.get_windows() if isinstance(w, Window)]
+        for window in windows:
+            if window.location and window.location.equal(file):
+                window.present()
+                return
+        window = next((w for w in windows if w.is_blank), None) or Window(self)
+        window.load(file)
+        window.present()
 
     def _quit(self, *_args):
         # close() rather than quit(), so that each window can clean up.
