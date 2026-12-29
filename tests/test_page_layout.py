@@ -1,8 +1,17 @@
 """Changes to the page layout settings in LilyPond text."""
 
+import re
+import shutil
+import subprocess
+
+import gi
 import pytest
 
-from pondlife.page_layout import LANDSCAPE, PORTRAIT, apply, changes, read
+gi.require_version("Poppler", "0.18")
+from gi.repository import Poppler  # noqa: E402
+
+from pondlife.page_layout import (  # noqa: E402
+    LANDSCAPE, PORTRAIT, apply, changes, read)
 
 
 def change(text, setting, value):
@@ -132,3 +141,82 @@ def test_lines_per_page_as_scheme():
     assert read(text).lines_per_page == 4
     assert change(text, "lines_per_page", 5) == (
         "\\paper { max-systems-per-page = 9 systems-per-page = 5 }")
+
+
+def test_bars_per_line_can_be_set_changed_and_removed():
+    text = '\\version "2.24.0"\n\n{ c1 }\n'
+    four = change(text, "bars_per_line", 4)
+    three = change(four, "bars_per_line", 3)
+    assert three == four.replace("(bars-per-line 4)", "(bars-per-line 3)")
+    assert change(three, "bars_per_line", None) == text
+
+
+def test_the_code_for_the_bars_per_line_goes_beside_the_music():
+    text = "f = { c1 }\n\\header { }  % x\n\n% The book\n\\book { \\f }\n"
+    result = change(text, "bars_per_line", 4)
+    assert result.startswith("f = { c1 }\n\\header { }  % x\n\n% Bars per line")
+    assert change(result, "bars_per_line", None) == text
+    unclear = text.replace("% The book", "\\f")
+    assert change(unclear, "bars_per_line", 4).startswith("% Bars per line")
+
+
+def test_rearranged_code_for_the_bars_per_line_is_only_turned_off():
+    text = "\\layout { \\context { \\Score \\consists #(bars-per-line 4) } }"
+    assert change(text, "bars_per_line", None) == text.replace("4", "0")
+
+
+MUSIC = {
+    # What is engraved with three bars on a line, and the first bar of each later line.
+    "plain": (r"\repeat unfold 9 { c'4 d e f }", [4, 7]),
+    "break": (r"\repeat unfold 4 { c'4 d e f \break c d e f }", [4, 7]),
+    "upbeat": (r"\partial 4 c'4 \repeat unfold 7 { c4 d e f }", [4, 7]),
+    "meter": (r"\time 3/4 c'2. c \time 4/4 c1 c c c c", [4, 7]),
+    "grace": (r"c'1 c c \grace d8 c1 c c c", [4, 7]),
+    "numbers": (r"c'1 c \set Score.currentBarNumber = 20 c c c c c", [21, 24]),
+    "repeat": (r"\repeat volta 2 { c'1 c c c } \alternative { { c } { d } } c c", [4, 7]),
+    "page": (r"c'1 c c c \pageBreak c c c c", [4, 5, 8]),
+    "tie": (r"c'1 c c2 c~ c c c1 c c c", [4, 7]),
+    "held": (r"c'1 c << { c2 c c c } { c2. c2 c4 c2 } >> c1 c c c", [5, 8]),
+    "short": (r"c'1 c", []),
+}
+
+
+@pytest.fixture(scope="module")
+def engrave(tmp_path_factory):
+    """Engraves each piece of music, and returns the bar number at the start of lines."""
+    folder = tmp_path_factory.mktemp("scores")
+
+    def run(name, count):
+        # All of them in one run, since most of the time goes into starting LilyPond.
+        # The bar numbers are the only digits left on the page.
+        text = ('\\version "2.24.0"\n\\paper { print-page-number = ##f }\n'
+                "\\header { tagline = ##f }\n") + "\n".join(
+            f'\\book {{ \\bookOutputName "{name}{count}-{key}"\n'
+            f"\\relative {{ \\omit Staff.TimeSignature {music} }} }}"
+            for key, (music, _starts) in MUSIC.items())
+        source = folder / "scores.ly"
+        source.write_text(apply(text, changes(text, "bars_per_line", count)))
+        done = subprocess.run(["lilypond", "-s", source], cwd=folder,
+                              capture_output=True, text=True)
+        assert (done.returncode, done.stderr) == (0, "")
+        return {key: bar_numbers(folder / f"{name}{count}-{key}.pdf") for key in MUSIC}
+
+    return run
+
+
+def bar_numbers(path):
+    document = Poppler.Document.new_from_file(path.as_uri())
+    pages = [document.get_page(i) for i in range(document.get_n_pages())]
+    # Not the 1. and 2. of repeats.
+    return [int(number) for page in pages
+            for number in re.findall(r"\d+(?![\d.])", page.get_text())]
+
+
+@pytest.mark.skipif(shutil.which("lilypond") is None, reason="needs LilyPond")
+def test_bars_per_line(engrave):
+    assert engrave("on", 3) == {key: starts for key, (_music, starts) in MUSIC.items()}
+
+
+@pytest.mark.skipif(shutil.which("lilypond") is None, reason="needs LilyPond")
+def test_bars_per_line_turned_off(engrave):
+    assert engrave("off", 0)["break"] == [2, 4, 6, 8]

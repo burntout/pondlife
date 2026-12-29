@@ -73,6 +73,11 @@ with chord names, repeat endings and a coda. It needs no other files:
   the code itself, so the score looks the same in other programs, and Undo reverses it.
   It changes every place in the file that sets the same thing, but does not see settings
   in included files.
+- Bars per line, in the same panel, adds a short program to the code, since LilyPond has
+  no setting for it. While it is set, your `\break` commands stay in the code but have no
+  effect; `\pageBreak` still works, and starts a new count. An upbeat does not count as a
+  bar. A line runs on if a note or beam crosses the bar line where it would end. Too many
+  bars run off the right edge, and LilyPond does not warn about it.
 - Press F1 for a list of the major LilyPond syntax, with an example of each,
   and type to search it. The button beside an example copies it.
 
