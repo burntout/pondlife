@@ -7,6 +7,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource, Pango
 from .diagnostics import Diagnostic
 from .engraver import Engraver, Result
 from .preview import ScorePreview
+from .printing import ScorePrint
 from .syntax_help import SyntaxHelp
 
 RENDER_DELAY_MS = 500
@@ -36,6 +37,8 @@ class Window(Adw.ApplicationWindow):
         self._loading = False
         self._saving = False
         self._has_score = False
+        self._up_to_date = False  # whether the last run succeeded
+        self._print_pending = False  # print once the current run ends
         self._diagnostics: list[Diagnostic] = []
         self._allowed: list[str] = []  # folders that this score may also read
         self._blocked = ""  # folder that the user is being asked about
@@ -78,6 +81,7 @@ class Window(Adw.ApplicationWindow):
                                        tooltip_text="Main Menu", menu_model=menu))
         header.pack_end(Gtk.Button(label="Save", action_name="win.save",
                                    tooltip_text="Save"))
+        header.pack_end(_button("document-print-symbolic", "Print", "win.print"))
         header.pack_end(Gtk.ToggleButton(
             icon_name="help-browser-symbolic", tooltip_text="Syntax Help",
             action_name="win.syntax-help"))
@@ -174,6 +178,7 @@ class Window(Adw.ApplicationWindow):
             "open": self._choose_open,
             "save": lambda: self.save(),
             "save-as": lambda: self.save_as(),
+            "print": self.print_score,
             "render": self.render,
             "zoom-in": lambda: self.preview.zoom_by(1.2),
             "zoom-out": lambda: self.preview.zoom_by(1 / 1.2),
@@ -182,6 +187,10 @@ class Window(Adw.ApplicationWindow):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda *_, run=handler: run())
             self.add_action(action)
+        self.stack.bind_property(
+            "visible-child-name", self.lookup_action("print"), "enabled",
+            GObject.BindingFlags.SYNC_CREATE,
+            lambda _binding, name: name == "score")
         self.add_action(Gio.PropertyAction.new(
             "syntax-help", self.split, "show-sidebar"))
 
@@ -260,6 +269,7 @@ class Window(Adw.ApplicationWindow):
 
     def _on_engraved(self, result: Result) -> None:
         self.spinner.stop()
+        self._up_to_date = result.ok
         self._show_problems(result.diagnostics)
         self._ask_to_allow(result.blocked)
         # LilyPond often emits a mangled score for text that has an error, which
@@ -278,6 +288,9 @@ class Window(Adw.ApplicationWindow):
             self._show_placeholder(
                 "dialog-error-symbolic", "Could Not Engrave the Score",
                 "The problems are listed below the editor.")
+        if self._print_pending:
+            self._print_pending = False
+            self.print_score()
 
     def _ask_to_allow(self, folders: list[str]) -> None:
         self._blocked = folders[0] if folders else ""
@@ -300,6 +313,46 @@ class Window(Adw.ApplicationWindow):
         self.placeholder.set_title(title)
         self.placeholder.set_description(description)
         self.stack.set_visible_child_name("placeholder")
+
+    # --- Printing ---------------------------------------------------------
+
+    def print_score(self) -> None:
+        if self._loading or self._timer or self.spinner.get_spinning():
+            # The preview does not show the latest edits yet.
+            self._print_pending = True
+        elif self.stack.get_visible_child_name() != "score":
+            pass  # the placeholder says why there is nothing to print
+        elif self._up_to_date:
+            self._open_print_dialog()
+        else:
+            self._confirm_print()
+
+    def _confirm_print(self) -> None:
+        dialog = Adw.AlertDialog(
+            heading="Print the Score as Shown?",
+            body="The text has an error, so the score on screen may be incomplete "
+                 "or lack your latest changes. "
+                 "The problems are listed below the editor.")
+        dialog.add_response("cancel", "_Cancel")
+        dialog.add_response("print", "_Print")
+        dialog.connect("response", lambda _d, response: response == "print"
+                       and self._open_print_dialog())
+        dialog.present(self)
+
+    def _open_print_dialog(self) -> None:
+        def done(operation, result):
+            if result == Gtk.PrintOperationResult.ERROR:
+                try:
+                    operation.get_error()
+                except GLib.Error as error:
+                    self._error("Could Not Print the Score", error)
+
+        operation = ScorePrint(self.preview.pages, self.file_name)
+        operation.connect("done", done)
+        try:
+            operation.run(Gtk.PrintOperationAction.PRINT_DIALOG, self)
+        except GLib.Error:
+            pass  # "done" has reported it
 
     # --- Problems ---------------------------------------------------------
 
@@ -377,6 +430,7 @@ class Window(Adw.ApplicationWindow):
 
     def load(self, file: Gio.File) -> None:
         self._loading = True
+        self._print_pending = False
         self._stop_timer()
         self._engraver.cancel()
         source = GtkSource.File(location=file)
@@ -389,6 +443,7 @@ class Window(Adw.ApplicationWindow):
                 loader.load_finish(result)
             except GLib.Error as error:
                 self.spinner.stop()
+                self._print_pending = False
                 self._error(f"Could Not Open “{file.get_basename()}”", error)
                 return
             self.source_file = source
