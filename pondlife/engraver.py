@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import tempfile
 from collections.abc import Callable
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from gi.repository import GLib
 
+from . import sandbox
 from .diagnostics import Diagnostic, parse
 
 
@@ -32,6 +34,22 @@ def _output_order(path: Path) -> list:
     ]
 
 
+def _read_output(path: Path) -> bytes | None:
+    """Read a file made in the sandbox, which may be a trap.
+
+    Code in the score can leave a link to a file it could not read itself, or a
+    pipe that would block the application.
+    """
+    try:
+        file = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError:
+        return None
+    with open(file, "rb") as stream:
+        if not stat.S_ISREG(os.fstat(file).st_mode):
+            return None
+        return stream.read()
+
+
 class Engraver:
     """Holds at most one LilyPond process; a new request replaces the old one.
 
@@ -47,8 +65,13 @@ class Engraver:
         self._folder: str | None = None
 
     @staticmethod
-    def available() -> bool:
-        return shutil.which("lilypond") is not None
+    def missing_program() -> str | None:
+        """Name the package to install before engraving can work, if any."""
+        if shutil.which("lilypond") is None:
+            return "lilypond"
+        # Never run without the sandbox: that would remove the protection
+        # without the user noticing.
+        return None if sandbox.available() else "bubblewrap"
 
     def start(self, text: str, name: str, folder: str | None) -> None:
         self.cancel()
@@ -62,22 +85,24 @@ class Engraver:
         source = work / "in" / name
         source.write_text(text, encoding="utf-8")
 
-        self._folder = folder
+        # Without symbolic links, ".." means the same inside the sandbox.
+        self._folder = folder = os.path.realpath(folder) if folder else None
         command = ["lilypond", "--pdf", "-dno-point-and-click"]
         if folder:
             command += ["-I", folder]
         command += ["-o", str(work / "out" / "score"), str(source)]
+        command = sandbox.wrap(command, work / "in", work / "out",
+                               [folder] if folder else [])
         try:
             with open(work / "log", "wb") as log:
                 self._process = subprocess.Popen(
                     command,
-                    cwd=work / "in",
                     stdin=subprocess.DEVNULL,
                     stdout=log,
                     stderr=log,
-                    # Untranslated messages, so that they can be parsed.
-                    env={**os.environ, "LC_ALL": "C.UTF-8", "LANGUAGE": "C"},
-                    # Own process group: cancel() must also reach Ghostscript.
+                    env=sandbox.environment(),
+                    # Own process group: cancel() must also reach the sandbox's
+                    # first process, whose end stops everything else inside.
                     start_new_session=True,
                 )
         except OSError as error:
@@ -112,15 +137,15 @@ class Engraver:
             if prefix:
                 log = log.replace(prefix.rstrip("/") + "/", "")
         paths = sorted((work / "out").rglob("*.pdf"), key=_output_order)
-        pdfs = [path.read_bytes() for path in paths]
+        contents = [_read_output(path) for path in paths]
+        pdfs = [content for content in contents if content is not None]
         self._cleanup()
 
         found = parse(log)
         if not ok and not any(d.severity == "error" for d in found):
-            last = log.strip().splitlines()[-1:] or ["no output"]
-            found.append(
-                Diagnostic("error", f"LilyPond failed: {last[0]}")
-            )
+            last = (log.strip().splitlines() or ["no output"])[-1]
+            what = "The sandbox" if last.startswith("bwrap: ") else "LilyPond"
+            found.append(Diagnostic("error", f"{what} failed: {last}"))
         self._on_done(Result(ok, pdfs, found, log))
 
     def _cleanup(self) -> None:

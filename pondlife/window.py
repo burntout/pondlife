@@ -235,10 +235,12 @@ class Window(Adw.ApplicationWindow):
 
     def render(self) -> bool:
         self._stop_timer()
-        if not Engraver.available():
+        missing = Engraver.missing_program()
+        if missing:
+            name = {"lilypond": "LilyPond", "bubblewrap": "Bubblewrap"}[missing]
             self._show_placeholder(
-                "dialog-warning-symbolic", "LilyPond Is Not Installed",
-                "Install the “lilypond” package, then press F5.")
+                "dialog-warning-symbolic", f"{name} Is Not Installed",
+                f"Install the “{missing}” package, then press F5.")
             return GLib.SOURCE_REMOVE
         folder = self.location.get_parent() if self.location else None
         self.spinner.start()
