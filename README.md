@@ -8,13 +8,13 @@ Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
 
     sudo apt install ./pondlife_0.2.0_all.deb
 
-`apt` also installs LilyPond and the GTK libraries. Start PondLife from the
+`apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
 
 ## Run from source
 
     sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 \
-        gir1.2-gtksource-5 gir1.2-poppler-0.18 lilypond
+        gir1.2-gtksource-5 gir1.2-poppler-0.18 lilypond bubblewrap
     python3 -m pondlife file.ly
 
 ## How it behaves
@@ -30,9 +30,23 @@ application grid, or run `pondlife file.ly`.
 - Press F1 for a list of the major LilyPond syntax, with an example of each,
   and type to search it. The button beside an example copies it.
 
-**Opening a file runs it.** LilyPond files can contain Scheme code that has full
-access to your account, and LilyPond 2.24 has no safe mode. Do not open files from
-sources you do not trust.
+## Sandbox
+
+LilyPond files can contain Scheme code, which runs as soon as a file is opened.
+PondLife therefore runs LilyPond in a [Bubblewrap](https://github.com/containers/bubblewrap)
+sandbox, and does not engrave at all if the sandbox is unavailable. In it, a score:
+
+- has no network, and cannot see or signal other programs;
+- can read the system's programs and fonts, your own fonts, and the folder of the
+  open file with its subfolders, but no other files of yours;
+- can write only to temporary folders that are deleted after each run.
+
+If the open file is directly in your home folder or in `/tmp`, only the LilyPond
+files (`.ly`, `.ily`, `.lyi`) directly in that folder are readable, not the rest.
+
+The sandbox does not limit processor time, memory or temporary disk space, so a
+malicious score can still slow the computer down. It also does not protect against
+bugs in the Linux kernel, or in the PDF library that displays the result.
 
 | Shortcut | Action |
 | --- | --- |
