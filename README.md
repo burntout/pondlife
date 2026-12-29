@@ -6,7 +6,7 @@ A GNOME (GTK 4, libadwaita) editor for LilyPond files with a live score preview.
 
 Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
 
-    sudo apt install ./pondlife_0.3.0_all.deb
+    sudo apt install ./pondlife_0.4.0_all.deb
 
 `apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
@@ -27,6 +27,10 @@ application grid, or run `pondlife file.ly`.
   you have unsaved edits.
 - Relative `\include` paths resolve from the open file's folder. Press F5 after
   changing an included file.
+- The print button prints the score, on A4 unless you choose another paper size in
+  the print dialog. Pages keep their engraved size, and shrink only if the paper is
+  too small. Recent edits are engraved first; if the text has an error, PondLife
+  asks before it prints the score on screen.
 - Press F1 for a list of the major LilyPond syntax, with an example of each,
   and type to search it. The button beside an example copies it.
 
@@ -56,6 +60,7 @@ bugs in the Linux kernel, or in the PDF library that displays the result.
 | --- | --- |
 | Ctrl+N, Ctrl+O | New window, open |
 | Ctrl+S, Ctrl+Shift+S | Save, save as |
+| Ctrl+P | Print the score |
 | F1 | Show or hide the syntax help |
 | F5 | Refresh the score |
 | Ctrl+plus, Ctrl+minus, Ctrl+0 | Zoom in, zoom out, fit width |
