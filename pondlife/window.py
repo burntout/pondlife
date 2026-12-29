@@ -6,8 +6,10 @@ from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource, Pango
 
 from .diagnostics import Diagnostic
 from .engraver import Engraver, Result
+from .links import Link
 from .preview import ScorePreview
 from .printing import ScorePrint
+from .spans import offset_of, symbol_span
 from .syntax_help import SyntaxHelp
 
 RENDER_DELAY_MS = 500
@@ -39,6 +41,10 @@ class Window(Adw.ApplicationWindow):
         self._has_score = False
         self._up_to_date = False  # whether the last run succeeded
         self._print_pending = False  # print once the current run ends
+        self._sent = ""  # the text given to the current or latest run
+        self._shown = ""  # the text that the visible score was made from
+        self._shown_source = ""  # what links in that score call the text
+        self._last_toast: Adw.Toast | None = None
         self._diagnostics: list[Diagnostic] = []
         self._allowed: list[str] = []  # folders that this score may also read
         self._blocked = ""  # folder that the user is being asked about
@@ -121,6 +127,10 @@ class Window(Adw.ApplicationWindow):
     def _build_editor(self) -> Gtk.Widget:
         language = GtkSource.LanguageManager.get_default().get_language("lilypond")
         self.buffer = GtkSource.Buffer(language=language)
+        # A tag changes neither the text nor the undo history.
+        self.highlight = self.buffer.create_tag("clicked-symbol")
+        self.highlight_mark = self.buffer.create_mark(
+            None, self.buffer.get_start_iter(), True)
         self.view = GtkSource.View(
             buffer=self.buffer, monospace=True, show_line_numbers=True,
             show_line_marks=True, highlight_current_line=True, auto_indent=True,
@@ -151,6 +161,7 @@ class Window(Adw.ApplicationWindow):
 
     def _build_preview(self) -> Gtk.Widget:
         self.preview = ScorePreview()
+        self.preview.connect("clicked", self._on_score_clicked)
         self.placeholder = Adw.StatusPage()
         self.stack = Gtk.Stack(width_request=280)
         self.stack.add_named(self.placeholder, "placeholder")
@@ -230,8 +241,9 @@ class Window(Adw.ApplicationWindow):
     def _sync_scheme(self, *_args) -> None:
         dark = Adw.StyleManager.get_default().get_dark()
         manager = GtkSource.StyleSchemeManager.get_default()
-        self.buffer.set_style_scheme(
-            manager.get_scheme("Adwaita-dark" if dark else "Adwaita"))
+        scheme = manager.get_scheme("Adwaita-dark" if dark else "Adwaita")
+        self.buffer.set_style_scheme(scheme)
+        scheme.get_style("search-match").apply(self.highlight)
 
     def _error(self, heading: str, error: GLib.Error) -> None:
         dialog = Adw.AlertDialog(heading=heading, body=error.message)
@@ -241,6 +253,7 @@ class Window(Adw.ApplicationWindow):
     # --- Engraving --------------------------------------------------------
 
     def _on_changed(self, *_args) -> None:
+        self._clear_highlight()
         if self._loading:
             return
         self._stop_timer()
@@ -262,7 +275,8 @@ class Window(Adw.ApplicationWindow):
             return GLib.SOURCE_REMOVE
         folder = self.location.get_parent() if self.location else None
         self.spinner.start()
-        self._engraver.start(self.text, self.file_name,
+        self._sent = self.text
+        self._engraver.start(self._sent, self.file_name,
                              folder.get_path() if folder else None,
                              self._allowed)
         return GLib.SOURCE_REMOVE
@@ -277,6 +291,7 @@ class Window(Adw.ApplicationWindow):
         # then, and show the partial one only when there is nothing better.
         if result.pdfs and (result.ok or not self._has_score):
             self.preview.show_pdfs(result.pdfs)
+            self._shown, self._shown_source = self._sent, result.source
             self.stack.set_visible_child_name("score")
             self._has_score = result.ok
         elif result.ok:
@@ -313,6 +328,41 @@ class Window(Adw.ApplicationWindow):
         self.placeholder.set_title(title)
         self.placeholder.set_description(description)
         self.stack.set_visible_child_name("placeholder")
+
+    # --- From the score to the code ---------------------------------------
+
+    def _on_score_clicked(self, _preview, link: Link | None) -> None:
+        self._clear_highlight()
+        if link is None:
+            return
+        if link.file != self._shown_source:
+            name = GLib.filename_display_basename(link.file)
+            self._toast(f"This comes from another file, “{name}”")
+            return
+        start = offset_of(self._shown, link.line, link.character)
+        if start is None:
+            return  # a link that the score itself made up
+        if self.text != self._shown:
+            self._toast("The score does not show your latest changes yet")
+            return
+        self._highlight(*symbol_span(self._shown, start))
+
+    def _highlight(self, start: int, end: int) -> None:
+        first = self.buffer.get_iter_at_offset(start)
+        self.buffer.apply_tag(self.highlight, first,
+                              self.buffer.get_iter_at_offset(end))
+        self.buffer.move_mark(self.highlight_mark, first)
+        self.view.scroll_to_mark(self.highlight_mark, 0.1, False, 0, 0)
+
+    def _clear_highlight(self) -> None:
+        self.buffer.remove_tag(self.highlight, *self.buffer.get_bounds())
+
+    def _toast(self, title: str) -> None:
+        # No markup, since the title can contain a file's name.
+        if self._last_toast:
+            self._last_toast.dismiss()  # toasts would otherwise queue up
+        self._last_toast = Adw.Toast(title=title, use_markup=False, timeout=3)
+        self.toasts.add_toast(self._last_toast)
 
     # --- Printing ---------------------------------------------------------
 
