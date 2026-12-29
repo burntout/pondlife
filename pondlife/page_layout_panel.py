@@ -59,23 +59,27 @@ class PageLayoutPanel(Gtk.Box):
                 lambda value: change("orientation", value)),
             "staff_size": _ChoiceRow(
                 _("Staff Size"), _numbers(STAFF_SIZES),
-                lambda value: change("staff_size", value),
-                subtitle=_("Reduce it to fit more music on a page")),
+                lambda value: change("staff_size", value)),
             "lines_per_page": _ChoiceRow(
                 _("Lines per Page"), _numbers(LINES_PER_PAGE),
-                lambda value: change("lines_per_page", value),
-                subtitle=_("Lines overlap if there are too many")),
+                lambda value: change("lines_per_page", value)),
             "bars_per_line": _ChoiceRow(
                 _("Bars per Line"), _numbers(BARS_PER_LINE),
-                lambda value: change("bars_per_line", value),
-                # Translators: \break is code, and stays as it is
-                subtitle=_("Replaces the \\break commands in the code")),
+                lambda value: change("bars_per_line", value)),
         }
         self._group = Adw.PreferencesGroup(
             title=_("Page Layout"),
             description=_("These settings are part of the score’s code."))
         for row in self._rows.values():
             self._group.add(row)
+        # As subtitles of the rows, these would leave too little room for the values.
+        hints = Gtk.Label(
+            label="\n\n".join((
+                _("If lines overlap or bars run off the page, reduce the staff size."),
+                # Translators: \\break is code, and stays as it is
+                _("Bars per line replaces the \\break commands in the code."))),
+            wrap=True, xalign=0)
+        hints.add_css_class("dim-label")
         self._unreadable = Gtk.Label(
             label=_("The code has an unmatched bracket or quote. "
                     "Correct it to change the page layout."),
@@ -85,6 +89,7 @@ class PageLayoutPanel(Gtk.Box):
                           margin_start=12, margin_end=12)
         content.append(self._unreadable)
         content.append(self._group)
+        content.append(hints)
         self.append(Gtk.ScrolledWindow(
             child=content, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER))
 
