@@ -16,6 +16,8 @@ Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
   of the text. Your file changes only when you save.
 - While the text has an error, the last good score stays visible. Problems are
   listed below the editor; click one to go to its line.
+- If another program changes the open file, PondLife reloads it, or asks first if
+  you have unsaved edits.
 - Relative `\include` paths resolve from the open file's folder. Press F5 after
   changing an included file.
 
