@@ -25,7 +25,8 @@ application grid, or run `pondlife file.ly`.
   listed below the editor; click one to go to its line.
 - If another program changes the open file, PondLife reloads it, or asks first if
   you have unsaved edits.
-- Click a note or another symbol in the score to highlight its code. A symbol that
+- Click a note or another symbol in the score to highlight its code. This
+  also works while the score lags behind your edits. A symbol that
   comes from an included file is not highlighted; PondLife names the file instead.
   Stems and bar lines are not linked to code, and for unusual syntax the highlight
   can start in the right place but be too short or too long.

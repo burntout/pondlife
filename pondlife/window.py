@@ -9,6 +9,7 @@ from .engraver import Engraver, Result
 from .links import Link
 from .preview import ScorePreview
 from .printing import ScorePrint
+from .snapshot import Snapshot
 from .spans import offset_of, symbol_span
 from .syntax_help import SyntaxHelp
 
@@ -41,9 +42,9 @@ class Window(Adw.ApplicationWindow):
         self._has_score = False
         self._up_to_date = False  # whether the last run succeeded
         self._print_pending = False  # print once the current run ends
-        self._sent = ""  # the text given to the current or latest run
-        self._shown = ""  # the text that the visible score was made from
-        self._shown_source = ""  # what links in that score call the text
+        self._sent = Snapshot()  # the text given to the current or latest run
+        self._shown = Snapshot()  # the text that the visible score was made from
+        self._length = 0  # of the text, in characters
         self._last_toast: Adw.Toast | None = None
         self._diagnostics: list[Diagnostic] = []
         self._allowed: list[str] = []  # folders that this score may also read
@@ -59,6 +60,9 @@ class Window(Adw.ApplicationWindow):
         self.buffer.set_text(TEMPLATE)
         self.buffer.set_modified(False)
         self.buffer.place_cursor(self.buffer.get_start_iter())
+        self._length = self.buffer.get_char_count()
+        self.buffer.connect_after("insert-text", self._on_inserted)
+        self.buffer.connect("delete-range", self._on_deleting)
         self.buffer.connect("changed", self._on_changed)
         self.buffer.connect("modified-changed", self._sync_title)
         self.connect("close-request", self._on_close_request)
@@ -259,6 +263,22 @@ class Window(Adw.ApplicationWindow):
         self._stop_timer()
         self._timer = GLib.timeout_add(RENDER_DELAY_MS, self.render)
 
+    def _on_inserted(self, buffer, end, _text, _size) -> None:
+        # The signal's text can run on past the part that was inserted, so the
+        # length comes from the buffer.
+        added = buffer.get_char_count() - self._length
+        self._record_edit(end.get_offset() - added, 0, added)
+
+    def _on_deleting(self, _buffer, start, end) -> None:
+        first, last = sorted((start.get_offset(), end.get_offset()))
+        self._record_edit(first, last - first, 0)
+
+    def _record_edit(self, offset: int, removed: int, added: int) -> None:
+        self._length += added - removed
+        self._shown.record(offset, removed, added)
+        if self._sent is not self._shown:
+            self._sent.record(offset, removed, added)
+
     def _stop_timer(self) -> None:
         if self._timer:
             GLib.source_remove(self._timer)
@@ -275,8 +295,8 @@ class Window(Adw.ApplicationWindow):
             return GLib.SOURCE_REMOVE
         folder = self.location.get_parent() if self.location else None
         self.spinner.start()
-        self._sent = self.text
-        self._engraver.start(self._sent, self.file_name,
+        self._sent = Snapshot(self.text)
+        self._engraver.start(self._sent.text, self.file_name,
                              folder.get_path() if folder else None,
                              self._allowed)
         return GLib.SOURCE_REMOVE
@@ -291,7 +311,8 @@ class Window(Adw.ApplicationWindow):
         # then, and show the partial one only when there is nothing better.
         if result.pdfs and (result.ok or not self._has_score):
             self.preview.show_pdfs(result.pdfs)
-            self._shown, self._shown_source = self._sent, result.source
+            self._sent.source = result.source
+            self._shown = self._sent
             self.stack.set_visible_child_name("score")
             self._has_score = result.ok
         elif result.ok:
@@ -335,17 +356,18 @@ class Window(Adw.ApplicationWindow):
         self._clear_highlight()
         if link is None:
             return
-        if link.file != self._shown_source:
+        if link.file != self._shown.source:
             name = GLib.filename_display_basename(link.file)
             self._toast(f"This comes from another file, “{name}”")
             return
-        start = offset_of(self._shown, link.line, link.character)
+        start = offset_of(self._shown.text, link.line, link.character)
         if start is None:
             return  # a link that the score itself made up
-        if self.text != self._shown:
-            self._toast("The score does not show your latest changes yet")
-            return
-        self._highlight(*symbol_span(self._shown, start))
+        span = self._shown.current_span(*symbol_span(self._shown.text, start))
+        if span:
+            self._highlight(*span)
+        else:
+            self._toast("The code for this symbol has been deleted")
 
     def _highlight(self, start: int, end: int) -> None:
         first = self.buffer.get_iter_at_offset(start)
