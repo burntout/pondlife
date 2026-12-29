@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=PondLife
+GenericName=LilyPond Editor
+Comment=Edit LilyPond files with a live score preview
+Exec=pondlife %F
+Icon=io.github.burntout.PondLife
+Terminal=false
+Categories=GNOME;GTK;AudioVideo;Audio;Music;
+Keywords=LilyPond;music;score;notation;engraving;
+MimeType=text/x-lilypond;
+StartupNotify=true
