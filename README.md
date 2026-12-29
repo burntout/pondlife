@@ -6,7 +6,7 @@ A GNOME (GTK 4, libadwaita) editor for LilyPond files with a live score preview.
 
 Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
 
-    sudo apt install ./pondlife_0.5.0_all.deb
+    sudo apt install ./pondlife_0.6.0_all.deb
 
 `apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
@@ -37,6 +37,10 @@ with chord names, repeat endings and a coda. It needs no other files:
   comes from an included file is not highlighted; PondLife names the file instead.
   Stems and bar lines are not linked to code, and for unusual syntax the highlight
   can start in the right place but be too short or too long.
+- Select code to highlight its symbols in the score, which scrolls to them if none is
+  in view. A symbol counts even if only part of its code is selected, and music that is
+  written once but played twice is highlighted in both places. To highlight the music
+  of a variable, select the notes in its definition, not its name.
 - Relative `\include` paths resolve from the open file's folder. Press F5 after
   changing an included file.
 - The print button prints the score, on A4 unless you choose another paper size in

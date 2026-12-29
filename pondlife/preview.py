@@ -1,13 +1,15 @@
 """A scrolling, zoomable view of engraved PDF pages."""
 
 import cairo
-from gi.repository import Gdk, GLib, GObject, Gtk, Poppler
+from gi.repository import Gdk, GLib, GObject, Graphene, Gtk, Poppler
 
 from .links import Link, link_at, read_links
 
 MARGIN = 18
 SPACING = 18
 CLICK_TOLERANCE = 4  # pixels
+HIGHLIGHT = 0.976, 0.941, 0.42  # the yellow that marks code in the editor
+HIGHLIGHT_PADDING = 3  # points, so that single notes stand out too
 MIN_ZOOM, MAX_ZOOM = 0.25, 5.0
 
 
@@ -20,6 +22,7 @@ class _Page(Gtk.DrawingArea):
         self.add_css_class("score-page")
         self.page = None
         self.zoom = 1.0
+        self.highlights: list[Link] = []
         self._surface = None
         self.set_draw_func(self._draw)
 
@@ -31,6 +34,11 @@ class _Page(Gtk.DrawingArea):
         self.set_content_width(round(width * zoom))
         self.set_content_height(round(height * zoom))
         self.queue_draw()
+
+    def highlight(self, links: list[Link]) -> None:
+        if links != self.highlights:
+            self.highlights = links
+            self.queue_draw()
 
     def realise_raster(self) -> None:
         factor = self.get_scale_factor()
@@ -61,6 +69,18 @@ class _Page(Gtk.DrawingArea):
         else:
             context.set_source_rgb(1, 1, 1)
         context.paint()
+        if self.highlights:
+            # Multiplying tints the paper and leaves the ink black. One fill for
+            # all of the areas keeps them the same colour where they overlap.
+            context.scale(self.zoom, self.zoom)
+            context.set_operator(cairo.OPERATOR_MULTIPLY)
+            context.set_source_rgb(*HIGHLIGHT)
+            for link in self.highlights:
+                context.rectangle(
+                    link.left - HIGHLIGHT_PADDING, link.top - HIGHLIGHT_PADDING,
+                    link.right - link.left + 2 * HIGHLIGHT_PADDING,
+                    link.bottom - link.top + 2 * HIGHLIGHT_PADDING)
+            context.fill()
 
 
 class ScorePreview(Gtk.ScrolledWindow):
@@ -136,6 +156,36 @@ class ScorePreview(Gtk.ScrolledWindow):
         while len(self._widgets) > len(self._pages):
             self._box.remove(self._widgets.pop())
         self._update()
+
+    def highlight(self, symbols: list[tuple[int, Link]]) -> None:
+        """Mark these symbols, each a page index and a link, and no others."""
+        for index, widget in enumerate(self._widgets):
+            widget.highlight([link for page, link in symbols if page == index])
+
+    def reveal(self, symbols: list[tuple[int, Link]]) -> None:
+        """Scroll to the first of these symbols, unless one is in view already."""
+        areas = [self._area(page, link) for page, link in symbols]
+        across, down = self.get_hadjustment(), self.get_vadjustment()
+        if not areas or any(
+            left < across.get_value() + across.get_page_size()
+            and right > across.get_value()
+            and top < down.get_value() + down.get_page_size()
+            and bottom > down.get_value()
+            for left, top, right, bottom in areas
+        ):
+            return
+        left, top, right, bottom = areas[0]
+        across.clamp_page(left - MARGIN, right + MARGIN)
+        # A third of the way down, which leaves the music that follows in view.
+        down.set_value(top - down.get_page_size() / 3)
+
+    def _area(self, page: int, link: Link) -> tuple[float, float, float, float]:
+        """The edges of a symbol, in the coordinates of the scrolled content."""
+        widget = self._widgets[page]
+        _, corner = widget.compute_point(self._box, Graphene.Point())
+        x, y, zoom = corner.x + MARGIN, corner.y + MARGIN, widget.zoom
+        return (x + link.left * zoom, y + link.top * zoom,
+                x + link.right * zoom, y + link.bottom * zoom)
 
     def zoom_by(self, factor: float) -> None:
         self._zoom = min(MAX_ZOOM, max(MIN_ZOOM, self.zoom * factor))

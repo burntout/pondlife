@@ -1,4 +1,4 @@
 """PondLife: a LilyPond editor with a live score preview."""
 
 APP_ID = "io.github.burntout.PondLife"
-__version__ = "0.5.0"
+__version__ = "0.6.0"
