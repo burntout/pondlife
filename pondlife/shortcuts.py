@@ -22,6 +22,10 @@ GROUPS = [
     ("Code", [
         ("Undo", "<Control>z"),
         ("Redo", "<Control><Shift>z"),
+        ("Find", "<Control>f"),
+        ("Find and Replace", "<Control>h"),
+        ("Next Match", "<Control>g"),
+        ("Previous Match", "<Control><Shift>g"),
         ("Move to the Next Pane", "<Control>Tab"),
     ]),
     ("Score", [

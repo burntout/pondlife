@@ -7,6 +7,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource, Pango
 from .accessible import set_accessible_name
 from .diagnostics import Diagnostic
 from .engraver import Engraver, Result
+from .find_bar import FindBar
 from .links import Link
 from .overlay_controls import OverlayControls
 from .preview import ScorePreview
@@ -99,6 +100,10 @@ class Window(Adw.ApplicationWindow):
         section.append("_Refresh Score", "win.render")
         menu.append_section(None, section)
         section = Gio.Menu()
+        section.append("_Find…", "win.find")
+        section.append("Find and R_eplace…", "win.replace")
+        menu.append_section(None, section)
+        section = Gio.Menu()
         section.append("_Syntax Help", "win.syntax-help")
         section.append("_Keyboard Shortcuts", "win.show-help-overlay")
         section.append("_About PondLife", "app.about")
@@ -176,6 +181,8 @@ class Window(Adw.ApplicationWindow):
         self.problem_panel.append(problem_scroller)
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=280)
+        self.find_bar = FindBar(self.view)
+        box.append(self.find_bar)
         box.append(Gtk.ScrolledWindow(child=self.view, vexpand=True))
         box.append(self.problem_panel)
         return box
@@ -216,6 +223,11 @@ class Window(Adw.ApplicationWindow):
             "save-as": lambda: self.save_as(),
             "print": self.print_score,
             "render": self.render,
+            "find": lambda: self.find_bar.open(replace=False),
+            "replace": lambda: self.find_bar.open(replace=True),
+            "find-next": self.find_bar.find_next,
+            "find-previous": self.find_bar.find_previous,
+            "find-close": self.find_bar.close,
             "zoom-in": lambda: self.preview.zoom_by(1.2),
             "zoom-out": lambda: self.preview.zoom_by(1 / 1.2),
             "zoom-fit": self.preview.zoom_fit,
