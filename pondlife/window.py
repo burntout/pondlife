@@ -88,9 +88,11 @@ class Window(Adw.ApplicationWindow):
                           shrink_end_child=False,
                           start_child=self._build_editor(),
                           end_child=self._build_preview())
+        self.help = SyntaxHelp()
         self.split = Adw.OverlaySplitView(
-            content=paned, sidebar=SyntaxHelp(), show_sidebar=False,
+            content=paned, sidebar=self.help, show_sidebar=False,
             sidebar_position=Gtk.PackType.END, max_sidebar_width=360)
+        self.split.connect("notify::show-sidebar", self._on_help_toggled)
         # A narrow window has no room for a third column, so the help then
         # covers part of the score.
         narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 960sp"))
@@ -173,6 +175,9 @@ class Window(Adw.ApplicationWindow):
             self.add_action(action)
         self.add_action(Gio.PropertyAction.new(
             "syntax-help", self.split, "show-sidebar"))
+
+    def _on_help_toggled(self, split, _property) -> None:
+        (self.help.search if split.get_show_sidebar() else self.view).grab_focus()
 
     # --- State ------------------------------------------------------------
 
