@@ -95,6 +95,11 @@ class ScorePreview(Gtk.ScrolledWindow):
         return len(self._pages)
 
     @property
+    def pages(self) -> list:
+        """The Poppler pages on show, in a list that later scores do not change."""
+        return list(self._pages)
+
+    @property
     def zoom(self) -> float:
         return self._zoom or self._fit_zoom()
 
