@@ -88,6 +88,8 @@ bugs in the Linux kernel, or in the PDF library that displays the result.
 | --- | --- |
 | Ctrl+N, Ctrl+O | New window, open |
 | Ctrl+S, Ctrl+Shift+S | Save, save as |
+| Ctrl+F, Ctrl+H | Find, find and replace |
+| Ctrl+G, Ctrl+Shift+G | Next match, previous match |
 | Ctrl+P | Print the score |
 | F1 or F9 | Show or hide the syntax help |
 | Ctrl+? | List all keyboard shortcuts |
