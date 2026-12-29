@@ -2,9 +2,16 @@
 
 A GNOME (GTK 4, libadwaita) editor for LilyPond files with a live score preview.
 
-## Run from source
+## Install
 
 Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
+
+    sudo apt install ./pondlife_0.1.0_all.deb
+
+`apt` also installs LilyPond and the GTK libraries. Start PondLife from the
+application grid, or run `pondlife file.ly`.
+
+## Run from source
 
     sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 \
         gir1.2-gtksource-5 gir1.2-poppler-0.18 lilypond
@@ -35,3 +42,4 @@ sources you do not trust.
 ## Develop
 
     python3 -m pytest             # needs python3-pytest
+    packaging/build-deb.sh        # writes dist/
