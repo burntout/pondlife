@@ -17,6 +17,11 @@ Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
 `apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
 
+To install it for one user only, install the packages listed under
+[Run from source](#run-from-source), then run this from a copy of the repository:
+
+    packaging/install-user.sh pondlife_0.6.0_all.deb
+
 ## Run from source
 
     sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 \

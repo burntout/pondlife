@@ -10,3 +10,4 @@ Categories=GNOME;GTK;AudioVideo;Audio;Music;
 Keywords=LilyPond;music;score;notation;engraving;
 MimeType=text/x-lilypond;
 StartupNotify=true
+DBusActivatable=true
