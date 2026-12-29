@@ -12,11 +12,16 @@ Find and replace (Ctrl+F, Ctrl+H) also shows each match in the score:
 
 ![A search for a note, with the match marked in the code and in the score.](docs/screenshots/find.png)
 
+The page layout panel (Ctrl+Shift+P) turns the page, and sets the size and number of its
+lines:
+
+![The page layout panel beside a score on a landscape page, with four bars on each line.](docs/screenshots/page-layout.png)
+
 ## Install
 
 Needs Debian 13 (trixie) or later: GTK 4.14 and libadwaita 1.5 are the minimum.
 
-    sudo apt install ./pondlife_0.7.0_all.deb
+    sudo apt install ./pondlife_0.8.0_all.deb
 
 `apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
@@ -24,7 +29,7 @@ application grid, or run `pondlife file.ly`.
 To install it for one user only, install the packages listed under
 [Run from source](#run-from-source), then run this from a copy of the repository:
 
-    packaging/install-user.sh pondlife_0.7.0_all.deb
+    packaging/install-user.sh pondlife_0.8.0_all.deb
 
 ## Run from source
 
@@ -67,6 +72,17 @@ with chord names, repeat endings and a coda. It needs no other files:
   the print dialog. Pages keep their engraved size, and shrink only if the paper is
   too small. Recent edits are engraved first; if the text has an error, PondLife
   asks before it prints the score on screen.
+- The page layout panel (Ctrl+Shift+P) turns the page to portrait or landscape, and sets
+  the size of the staves and the number of lines on each page. LilyPond does not warn
+  when the lines do not fit and overlap; reduce the staff size then. The panel changes
+  the code itself, so the score looks the same in other programs, and Undo reverses it.
+  It changes every place in the file that sets the same thing, but does not see settings
+  in included files.
+- Bars per line, in the same panel, adds a short program to the code, since LilyPond has
+  no setting for it. While it is set, your `\break` commands stay in the code but have no
+  effect; `\pageBreak` still works, and starts a new count. An upbeat does not count as a
+  bar. A line runs on if a note or beam crosses the bar line where it would end. Too many
+  bars run off the right edge, and LilyPond does not warn about it.
 - Press F1 for a list of the major LilyPond syntax, with an example of each,
   and type to search it. The button beside an example copies it.
 
@@ -99,6 +115,7 @@ bugs in the Linux kernel, or in the PDF library that displays the result.
 | Ctrl+F, Ctrl+H | Find, find and replace |
 | Ctrl+G, Ctrl+Shift+G | Next match, previous match |
 | Ctrl+P | Print the score |
+| Ctrl+Shift+P | Show or hide the page layout |
 | F1 or F9 | Show or hide the syntax help |
 | Ctrl+? | List all keyboard shortcuts |
 | F5 or Ctrl+R | Refresh the score |

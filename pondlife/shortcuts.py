@@ -10,6 +10,7 @@ GROUPS = [
     (_("General"), [
         (_("New Window"), "<Control>n"),
         (_("Show or Hide the Syntax Help"), "F1 F9"),
+        (_("Show or Hide the Page Layout"), "<Control><Shift>p"),
         (_("Main Menu"), "F10"),
         (_("Keyboard Shortcuts"), "<Control>question"),
         (_("Close Window"), "<Control>w"),

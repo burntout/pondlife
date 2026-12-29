@@ -27,6 +27,7 @@ import pondlife.__main__  # noqa: E402, F401  (selects the library versions)
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 from pondlife import __version__  # noqa: E402
 from pondlife.app import Application  # noqa: E402
+from pondlife.page_layout import LANDSCAPE  # noqa: E402
 
 
 def save(window, name: str) -> None:
@@ -71,6 +72,15 @@ def scenes(app):
     window.help.search.set_text("repeat")  # opens the section, with its examples
     yield 1500  # the sidebar slides in
     save(window, "syntax-help")
+
+    window.lookup_action("page-layout").activate(None)
+    for setting, value in (("orientation", LANDSCAPE), ("bars_per_line", 4)):
+        window._change_page_layout(setting, value)
+    yield 1000
+    while window._engraving:
+        yield 100
+    yield 1000  # the pages are drawn
+    save(window, "page-layout")
 
 
 def main() -> int:
