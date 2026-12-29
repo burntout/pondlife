@@ -30,9 +30,25 @@
       <caption>The syntax help, with examples of repeats</caption>
       <image>https://raw.githubusercontent.com/burntout/pondlife/main/docs/screenshots/syntax-help.png</image>
     </screenshot>
+    <screenshot>
+      <caption>A search, with the match marked in the code and in the score</caption>
+      <image>https://raw.githubusercontent.com/burntout/pondlife/main/docs/screenshots/find.png</image>
+    </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.7.0" date="2026-12-29">
+      <description>
+        <p>PondLife now follows the GNOME guidelines more closely:</p>
+        <ul>
+          <li>Find and replace text</li>
+          <li>Move between the symbols of the score with the keyboard</li>
+          <li>Names, problems and symbols are available to screen readers</li>
+          <li>Zoom the score with a pinch</li>
+          <li>See all keyboard shortcuts in one window</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.6.0" date="2026-12-29">
       <description><p>Selecting code highlights its symbols in the score.</p></description>
     </release>

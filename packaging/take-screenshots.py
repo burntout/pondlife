@@ -58,6 +58,14 @@ def scenes(app):
     yield 1000
     save(window, "editing")
 
+    window.buffer.place_cursor(window.buffer.get_iter_at_offset(
+        window.text.index("melody =")))
+    window.find_bar.open(replace=True)
+    window.find_bar.entry.set_text("ees'")
+    yield 1500  # the bar slides in, and the first match is selected
+    save(window, "find")
+    window.find_bar.close()
+
     window.buffer.place_cursor(window.buffer.get_start_iter())
     window.lookup_action("syntax-help").activate(None)
     window.help.search.set_text("repeat")  # opens the section, with its examples

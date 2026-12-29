@@ -8,11 +8,15 @@ The syntax help (F1) lists the major LilyPond syntax, with examples to copy:
 
 ![A search for “repeat” in the syntax help, beside the code and the score.](docs/screenshots/syntax-help.png)
 
+Find and replace (Ctrl+F, Ctrl+H) also shows each match in the score:
+
+![A search for a note, with the match marked in the code and in the score.](docs/screenshots/find.png)
+
 ## Install
 
 Needs Debian 13 (trixie) or later: GTK 4.14 and libadwaita 1.5 are the minimum.
 
-    sudo apt install ./pondlife_0.6.0_all.deb
+    sudo apt install ./pondlife_0.7.0_all.deb
 
 `apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
@@ -20,7 +24,7 @@ application grid, or run `pondlife file.ly`.
 To install it for one user only, install the packages listed under
 [Run from source](#run-from-source), then run this from a copy of the repository:
 
-    packaging/install-user.sh pondlife_0.6.0_all.deb
+    packaging/install-user.sh pondlife_0.7.0_all.deb
 
 ## Run from source
 

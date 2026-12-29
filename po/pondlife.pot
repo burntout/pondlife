@@ -832,5 +832,33 @@ msgid "The syntax help, with examples of repeats"
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
+msgid "A search, with the match marked in the code and in the score"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "PondLife now follows the GNOME guidelines more closely:"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Find and replace text"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Move between the symbols of the score with the keyboard"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Names, problems and symbols are available to screen readers"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Zoom the score with a pinch"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "See all keyboard shortcuts in one window"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
 msgid "Selecting code highlights its symbols in the score."
 msgstr ""
