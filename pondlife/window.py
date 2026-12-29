@@ -1,6 +1,6 @@
 """The main window: source editor on the left, engraved score on the right."""
 
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk, GtkSource
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource
 
 from .engraver import Engraver, Result
 from .preview import ScorePreview
@@ -97,7 +97,22 @@ class Window(Adw.ApplicationWindow):
         self.stack.add_named(self.placeholder, "placeholder")
         self.stack.add_named(self.preview, "score")
 
-        return self.stack
+        zoom = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.END,
+                       margin_end=24, margin_bottom=24)
+        zoom.add_css_class("linked")
+        for button in (
+            _button("zoom-out-symbolic", "Zoom Out", "win.zoom-out"),
+            _button("zoom-fit-best-symbolic", "Fit Width", "win.zoom-fit"),
+            _button("zoom-in-symbolic", "Zoom In", "win.zoom-in"),
+        ):
+            button.add_css_class("osd")
+            zoom.append(button)
+        self.stack.bind_property(
+            "visible-child-name", zoom, "visible", GObject.BindingFlags.SYNC_CREATE,
+            lambda _binding, name: name == "score")
+        overlay = Gtk.Overlay(child=self.stack)
+        overlay.add_overlay(zoom)
+        return overlay
 
     def _add_actions(self) -> None:
         for name, handler in {
@@ -105,6 +120,9 @@ class Window(Adw.ApplicationWindow):
             "save": lambda: self.save(),
             "save-as": lambda: self.save_as(),
             "render": self.render,
+            "zoom-in": lambda: self.preview.zoom_by(1.2),
+            "zoom-out": lambda: self.preview.zoom_by(1 / 1.2),
+            "zoom-fit": self.preview.zoom_fit,
         }.items():
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda *_, run=handler: run())
