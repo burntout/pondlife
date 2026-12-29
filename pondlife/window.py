@@ -65,6 +65,8 @@ class Window(Adw.ApplicationWindow):
         self._add_actions()
         style = Adw.StyleManager.get_default()
         self._style_handler = style.connect("notify::dark", self._sync_scheme)
+        self._contrast_handler = style.connect(
+            "notify::high-contrast", lambda *_: self.preview.redraw())
         self._sync_scheme()
 
         self.buffer.set_text(TEMPLATE)
@@ -143,7 +145,8 @@ class Window(Adw.ApplicationWindow):
         self.buffer = GtkSource.Buffer(language=language)
         # A tag changes neither the text nor the undo history.
         self.highlight = self.buffer.create_tag(
-            "clicked-symbol", background="#f9f06b", foreground="#241f31")
+            "clicked-symbol", background="#f9f06b", foreground="#241f31",
+            underline=Pango.Underline.SINGLE)  # not everyone sees the colour
         self.highlight_mark = self.buffer.create_mark(
             None, self.buffer.get_start_iter(), True)
         self.view = GtkSource.View(
@@ -735,4 +738,5 @@ class Window(Adw.ApplicationWindow):
         self._engraver.cancel()
         if self._monitor:
             self._monitor.cancel()
-        Adw.StyleManager.get_default().disconnect(self._style_handler)
+        for handler in (self._style_handler, self._contrast_handler):
+            Adw.StyleManager.get_default().disconnect(handler)
