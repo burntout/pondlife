@@ -10,7 +10,7 @@ The syntax help (F1) lists the major LilyPond syntax, with examples to copy:
 
 ## Install
 
-Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
+Needs Debian 13 (trixie) or later: GTK 4.14 and libadwaita 1.5 are the minimum.
 
     sudo apt install ./pondlife_0.6.0_all.deb
 
@@ -89,6 +89,7 @@ bugs in the Linux kernel, or in the PDF library that displays the result.
 | Ctrl+S, Ctrl+Shift+S | Save, save as |
 | Ctrl+P | Print the score |
 | F1 or F9 | Show or hide the syntax help |
+| Ctrl+? | List all keyboard shortcuts |
 | F5 or Ctrl+R | Refresh the score |
 | Ctrl+plus, Ctrl+minus, Ctrl+0 | Zoom in, zoom out, fit width |
 
