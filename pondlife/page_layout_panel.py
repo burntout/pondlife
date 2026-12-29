@@ -1,11 +1,13 @@
 """The page layout sidebar: settings that are written into the score's code."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 from gi.repository import Adw, Gtk
 
 from .i18n import _
 from .page_layout import LANDSCAPE, PORTRAIT, PageLayout
+
+STAFF_SIZES = (11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 30)
 
 
 class _ChoiceRow(Adw.ComboRow):
@@ -25,6 +27,8 @@ class _ChoiceRow(Adw.ComboRow):
         """Select a value without reporting it as a change."""
         self._updating = True
         choices = self._choices
+        if value not in [choice for choice, _label in choices]:  # from the code
+            choices = [*choices, (value, f"{value:g}")]
         values = [choice for choice, _label in choices]
         if values != self._values:
             self._values = values
@@ -37,6 +41,10 @@ class _ChoiceRow(Adw.ComboRow):
             self._changed(self._values[self.get_selected()])
 
 
+def _numbers(values: Iterable[int]) -> list[tuple[object, str]]:
+    return [(None, _("Automatic")), *((value, str(value)) for value in values)]
+
+
 class PageLayoutPanel(Gtk.Box):
     """Shows the settings in the code, and calls `change` with a setting and its value."""
 
@@ -47,6 +55,10 @@ class PageLayoutPanel(Gtk.Box):
                 _("Orientation"),
                 [(PORTRAIT, _("Portrait")), (LANDSCAPE, _("Landscape"))],
                 lambda value: change("orientation", value)),
+            "staff_size": _ChoiceRow(
+                _("Staff Size"), _numbers(STAFF_SIZES),
+                lambda value: change("staff_size", value),
+                subtitle=_("Reduce it to fit more music on a page")),
         }
         self._group = Adw.PreferencesGroup(
             title=_("Page Layout"),
@@ -75,6 +87,7 @@ class PageLayoutPanel(Gtk.Box):
         orientation.set_subtitle(
             "" if layout.orientation else _("The code sets a paper size of its own"))
         orientation.show(layout.orientation or PORTRAIT)
+        self._rows["staff_size"].show(layout.staff_size)
 
     def focus(self) -> None:
         self._rows["orientation"].grab_focus()

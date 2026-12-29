@@ -15,6 +15,7 @@ _SUFFIX = "landscape"
 _PAPER_SIZE = re.compile(
     r'(?P<before>\(\s*set-(?:default-)?paper-size\s+")(?P<name>[^"]*)"'
     r"(?P<turned>\s+'landscape)?\s*\)")
+_STAFF_SIZE = re.compile(r"\(\s*set-global-staff-size\s+(?P<value>[0-9.]+)\s*\)")
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,8 @@ class Edit:
 class PageLayout:
     # None if the code sets the paper size in a way that can't be changed here.
     orientation: str | None = PORTRAIT
+    # None stands for LilyPond's own choice from here on.
+    staff_size: float | None = None
 
 
 def read(text: str) -> PageLayout | None:
@@ -38,7 +41,10 @@ def read(text: str) -> PageLayout | None:
         score = _Score(text)
     except StructureError:
         return None
-    return PageLayout(orientation=score.orientation())
+    return PageLayout(
+        orientation=score.orientation(),
+        staff_size=score.staff_size(),
+    )
 
 
 def changes(text: str, setting: str, value) -> list[Edit]:
@@ -65,6 +71,13 @@ def _outermost(items: list) -> list:
 def _is_global(item: Expression) -> bool:
     paper = item.parent
     return paper is None or (paper.parent is None and not paper.assigned)
+
+
+def _number(text: str) -> float | None:
+    try:
+        return float(text)
+    except ValueError:
+        return None
 
 
 class _Score:
@@ -115,6 +128,25 @@ class _Score:
             edits.append(self._add_to_paper(
                 f'#(set-paper-size "{_DEFAULT_PAPER}{suffix}")'))
         return edits
+
+    # --- Staff size -------------------------------------------------------
+
+    def _staff_sizes(self) -> list[tuple[Expression, re.Match]]:
+        return [(item, match) for item in _outermost(self.structure.expressions)
+                if (match := _STAFF_SIZE.fullmatch(item.code))]
+
+    def staff_size(self) -> float | None:
+        for _item, match in self._staff_sizes():
+            return _number(match["value"])
+        return None
+
+    def set_staff_size(self, value: float | None) -> list[Edit]:
+        sizes = self._staff_sizes()
+        if value is None:
+            return [self._remove(item) for item, _match in sizes]
+        if not sizes:
+            return [self._add_outside(f"#(set-global-staff-size {value:g})")]
+        return [self._replace_value(item, match, f"{value:g}") for item, match in sizes]
 
     # --- Finding and adding code ------------------------------------------
 
@@ -169,6 +201,28 @@ class _Score:
         if line_end is None:
             return Edit(end, end, f"\n\n{code}\n")
         return Edit(line_end, line_end, f"\n\n{code}")
+
+    @staticmethod
+    def _replace_value(item: Expression, match: re.Match, value: str) -> Edit:
+        """Replace the group `value` of a match in the code of a Scheme expression."""
+        start = item.end - len(item.code)
+        return Edit(start + match.start("value"), start + match.end("value"), value)
+
+    def _remove(self, item: Expression | Block) -> Edit:
+        """Remove code, with its line if nothing else is on it."""
+        start, end = item.start, item.end
+        line_start = self.text.rfind("\n", 0, start) + 1
+        line_end = self.text.find("\n", end)
+        line_end = len(self.text) if line_end < 0 else line_end
+        if self.text[line_start:start].strip() or self.text[end:line_end].strip():
+            space = re.compile(r"[ \t]*").match(self.text, end)
+            return Edit(start, space.end(), "")
+        start, end = line_start, min(line_end + 1, len(self.text))
+        # Not two blank lines in a row where there was one on each side.
+        if (re.search(r"\n[ \t]*\n\Z", self.text[:start])
+                and re.compile(r"[ \t]*(?:\n|\Z)").match(self.text, end)):
+            start = self.text.rfind("\n", 0, start - 1) + 1
+        return Edit(start, end, "")
 
     def _free_line_end(self, position: int) -> int | None:
         """The end of the line, if only a one-line comment follows `position`."""
