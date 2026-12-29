@@ -12,12 +12,15 @@ from pathlib import Path
 
 from gi.repository import GLib
 
+from .diagnostics import Diagnostic, parse
+
 
 @dataclass
 class Result:
     ok: bool
     pdfs: list[bytes] = field(default_factory=list)
-    log: str = ""  # what LilyPond printed
+    diagnostics: list[Diagnostic] = field(default_factory=list)
+    log: str = ""
 
 
 def _output_order(path: Path) -> list:
@@ -41,6 +44,7 @@ class Engraver:
         self._process: subprocess.Popen | None = None
         self._watch = 0
         self._workdir: str | None = None
+        self._folder: str | None = None
 
     @staticmethod
     def available() -> bool:
@@ -58,6 +62,7 @@ class Engraver:
         source = work / "in" / name
         source.write_text(text, encoding="utf-8")
 
+        self._folder = folder
         command = ["lilypond", "--pdf", "-dno-point-and-click"]
         if folder:
             command += ["-I", folder]
@@ -70,13 +75,17 @@ class Engraver:
                     stdin=subprocess.DEVNULL,
                     stdout=log,
                     stderr=log,
+                    # Untranslated messages, so that they can be parsed.
+                    env={**os.environ, "LC_ALL": "C.UTF-8", "LANGUAGE": "C"},
                     # Own process group: cancel() must also reach Ghostscript.
                     start_new_session=True,
                 )
         except OSError as error:
             self._cleanup()
             message = f"Could not start LilyPond: {error.strerror}"
-            self._on_done(Result(False, log=message))
+            self._on_done(
+                Result(False, [], [Diagnostic("error", message)])
+            )
             return
         self._watch = GLib.child_watch_add(
             GLib.PRIORITY_DEFAULT, self._process.pid, self._finished
@@ -98,11 +107,21 @@ class Engraver:
         self._process.returncode = os.waitstatus_to_exitcode(status)
         ok = self._process.returncode == 0
         log = (work / "log").read_text(encoding="utf-8", errors="replace")
+        # Name files as the user knows them, not by their scratch location.
+        for prefix in (str(work / "in"), self._folder):
+            if prefix:
+                log = log.replace(prefix.rstrip("/") + "/", "")
         paths = sorted((work / "out").rglob("*.pdf"), key=_output_order)
         pdfs = [path.read_bytes() for path in paths]
         self._cleanup()
 
-        self._on_done(Result(ok, pdfs, log))
+        found = parse(log)
+        if not ok and not any(d.severity == "error" for d in found):
+            last = log.strip().splitlines()[-1:] or ["no output"]
+            found.append(
+                Diagnostic("error", f"LilyPond failed: {last[0]}")
+            )
+        self._on_done(Result(ok, pdfs, found, log))
 
     def _cleanup(self) -> None:
         shutil.rmtree(self._workdir, ignore_errors=True)

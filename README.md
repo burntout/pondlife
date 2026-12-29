@@ -14,7 +14,8 @@ Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
 
 - The score is re-engraved half a second after the last edit, from a scratch copy
   of the text. Your file changes only when you save.
-- While the text has an error, the last good score stays visible.
+- While the text has an error, the last good score stays visible. Problems are
+  listed below the editor; click one to go to its line.
 - Relative `\include` paths resolve from the open file's folder. Press F5 after
   changing an included file.
 

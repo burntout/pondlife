@@ -1,7 +1,8 @@
 """The main window: source editor on the left, engraved score on the right."""
 
-from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource, Pango
 
+from .diagnostics import Diagnostic
 from .engraver import Engraver, Result
 from .preview import ScorePreview
 
@@ -28,6 +29,7 @@ class Window(Adw.ApplicationWindow):
         self._timer = 0
         self._loading = False
         self._has_score = False
+        self._diagnostics: list[Diagnostic] = []
         self._engraver = Engraver(self._on_engraved)
 
         self._build()
@@ -83,12 +85,31 @@ class Window(Adw.ApplicationWindow):
         self.buffer = GtkSource.Buffer(language=language)
         self.view = GtkSource.View(
             buffer=self.buffer, monospace=True, show_line_numbers=True,
-            highlight_current_line=True, auto_indent=True,
+            show_line_marks=True, highlight_current_line=True, auto_indent=True,
             insert_spaces_instead_of_tabs=True, tab_width=2,
             smart_backspace=True, wrap_mode=Gtk.WrapMode.WORD_CHAR,
             top_margin=6, bottom_margin=6, left_margin=6, right_margin=6,
         )
-        return Gtk.ScrolledWindow(child=self.view, width_request=280)
+        for severity, icon in (("error", "dialog-error-symbolic"),
+                               ("warning", "dialog-warning-symbolic")):
+            attributes = GtkSource.MarkAttributes(icon_name=icon)
+            attributes.connect("query-tooltip-text", self._mark_tooltip)
+            self.view.set_mark_attributes(severity, attributes, 0)
+
+        self.problems = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        self.problems.connect("row-activated", self._on_problem_activated)
+        problem_scroller = Gtk.ScrolledWindow(
+            child=self.problems, propagate_natural_height=True,
+            max_content_height=160, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.problem_panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,
+                                     visible=False)
+        self.problem_panel.append(Gtk.Separator())
+        self.problem_panel.append(problem_scroller)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=280)
+        box.append(Gtk.ScrolledWindow(child=self.view, vexpand=True))
+        box.append(self.problem_panel)
+        return box
 
     def _build_preview(self) -> Gtk.Widget:
         self.preview = ScorePreview()
@@ -197,6 +218,7 @@ class Window(Adw.ApplicationWindow):
 
     def _on_engraved(self, result: Result) -> None:
         self.spinner.stop()
+        self._show_problems(result.diagnostics)
         # LilyPond often emits a mangled score for text that has an error, which
         # is the normal state halfway through typing. Keep the last good score
         # then, and show the partial one only when there is nothing better.
@@ -212,13 +234,61 @@ class Window(Adw.ApplicationWindow):
         elif not self._has_score and self.stack.get_visible_child_name() != "score":
             self._show_placeholder(
                 "dialog-error-symbolic", "Could Not Engrave the Score",
-                "LilyPond reported an error in this file.")
+                "The problems are listed below the editor.")
 
     def _show_placeholder(self, icon: str, title: str, description: str) -> None:
         self.placeholder.set_icon_name(icon)
         self.placeholder.set_title(title)
         self.placeholder.set_description(description)
         self.stack.set_visible_child_name("placeholder")
+
+    # --- Problems ---------------------------------------------------------
+
+    def _in_this_file(self, item: Diagnostic) -> bool:
+        return item.line is not None and item.file == self.file_name
+
+    def _show_problems(self, items: list[Diagnostic]) -> None:
+        self._diagnostics = items
+        self.buffer.remove_source_marks(*self.buffer.get_bounds(), None)
+        self.problems.remove_all()
+        for item in items:
+            where = ""
+            if item.line is not None:
+                where = f"Line {item.line}"
+                if self._in_this_file(item):
+                    _, position = self.buffer.get_iter_at_line(item.line - 1)
+                    self.buffer.create_source_mark(None, item.severity, position)
+                else:
+                    where = f"{item.file}, line {item.line}"
+            row = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6,
+                          margin_start=12, margin_end=12)
+            icon = Gtk.Image(icon_name=f"dialog-{item.severity}-symbolic")
+            icon.add_css_class(item.severity)
+            row.append(icon)
+            row.append(Gtk.Label(label=item.message, xalign=0, hexpand=True,
+                                 wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR))
+            place = Gtk.Label(label=where)
+            place.add_css_class("dim-label")
+            row.append(place)
+            self.problems.append(
+                Gtk.ListBoxRow(child=row, activatable=self._in_this_file(item)))
+        self.problem_panel.set_visible(bool(items))
+
+    def _mark_tooltip(self, _attributes, mark) -> str:
+        line = self.buffer.get_iter_at_mark(mark).get_line() + 1
+        return "\n".join(d.message for d in self._diagnostics
+                         if self._in_this_file(d) and d.line == line)
+
+    def _on_problem_activated(self, _list, row) -> None:
+        item = self._diagnostics[row.get_index()]
+        _, position = self.buffer.get_iter_at_line(item.line - 1)
+        for _ in range((item.column or 1) - 1):
+            if position.ends_line():
+                break
+            position.forward_char()
+        self.buffer.place_cursor(position)
+        self.view.scroll_to_mark(self.buffer.get_insert(), 0.2, False, 0, 0)
+        self.view.grab_focus()
 
     # --- Files ------------------------------------------------------------
 
