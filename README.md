@@ -52,6 +52,7 @@ with chord names, repeat endings and a coda. It needs no other files:
   in view. A symbol counts even if only part of its code is selected, and music that is
   written once but played twice is highlighted in both places. To highlight the music
   of a variable, select the notes in its definition, not its name.
+- The zoom buttons appear when you move the pointer over the score, or reach them with Tab.
 - Relative `\include` paths resolve from the open file's folder. Press F5 after
   changing an included file.
 - The print button prints the score, on A4 unless you choose another paper size in

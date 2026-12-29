@@ -6,3 +6,6 @@
 
 /* Over the score, so it needs a background to be visible on the paper. */
 .score-spinner { padding: 9px; border-radius: 99px; }
+
+.overlay-controls { transition: opacity 200ms; }
+.overlay-controls.hidden { opacity: 0; }
