@@ -1,0 +1,182 @@
+"""Reads and changes the page layout settings in LilyPond text. No GTK.
+
+The settings are ordinary LilyPond code, so a score looks the same in other programs.
+"""
+
+import re
+from dataclasses import dataclass
+
+from .structure import Block, Expression, Structure, StructureError, parse
+
+PORTRAIT, LANDSCAPE = "portrait", "landscape"
+_DEFAULT_PAPER = "a4"
+_SUFFIX = "landscape"
+
+_PAPER_SIZE = re.compile(
+    r'(?P<before>\(\s*set-(?:default-)?paper-size\s+")(?P<name>[^"]*)"'
+    r"(?P<turned>\s+'landscape)?\s*\)")
+
+
+@dataclass(frozen=True)
+class Edit:
+    """Replaces the text from `start` to `end`."""
+
+    start: int
+    end: int
+    text: str
+
+
+@dataclass(frozen=True)
+class PageLayout:
+    # None if the code sets the paper size in a way that can't be changed here.
+    orientation: str | None = PORTRAIT
+
+
+def read(text: str) -> PageLayout | None:
+    """Return the settings in the text, or None if it has an unmatched bracket."""
+    try:
+        score = _Score(text)
+    except StructureError:
+        return None
+    return PageLayout(orientation=score.orientation())
+
+
+def changes(text: str, setting: str, value) -> list[Edit]:
+    """The edits that give a field of PageLayout a new value, in the order of the text."""
+    try:
+        score = _Score(text)
+    except StructureError:
+        return []
+    edits = getattr(score, f"set_{setting}")(value)
+    return sorted(edits, key=lambda edit: edit.start)
+
+
+def apply(text: str, edits: list[Edit]) -> str:
+    for edit in reversed(edits):
+        text = text[:edit.start] + edit.text + text[edit.end:]
+    return text
+
+
+def _outermost(items: list) -> list:
+    """The items that apply to the whole file come first, as the panel shows one value."""
+    return sorted(items, key=lambda item: not _is_global(item))
+
+
+def _is_global(item: Expression) -> bool:
+    paper = item.parent
+    return paper is None or (paper.parent is None and not paper.assigned)
+
+
+class _Score:
+    def __init__(self, text: str):
+        self.text = text
+        self.structure: Structure = parse(text)
+        blocks = self.structure.blocks
+        self.papers = [block for block in blocks if block.name == "\\paper"]
+        top = [block for block in blocks if block.parent is None and not block.assigned]
+        # A \book is engraved as soon as it ends, with the settings up to there.
+        self.first_book = min(
+            (block.start for block in top if block.name == "\\book"), default=len(text))
+        self.first_music = min(
+            (block.start for block in top
+             if block.name not in ("\\paper", "\\header", "\\layout", "\\midi")),
+            default=len(text))
+
+    # --- Orientation ------------------------------------------------------
+
+    def _paper_sizes(self) -> list[tuple[Expression, re.Match | None]]:
+        """The expressions that set a paper size, with None for unusual ones."""
+        return [(item, _PAPER_SIZE.fullmatch(item.code))
+                for item in _outermost(self.structure.expressions)
+                if re.match(r"\(\s*set-(default-)?paper-size\b", item.code)]
+
+    def orientation(self) -> str | None:
+        sizes = self._paper_sizes()
+        if (any(match is None for _item, match in sizes)
+                or self._assignments(r"paper-(?:width|height)")):
+            return None
+        for _item, match in sizes:
+            turned = match["name"].endswith(_SUFFIX) or match["turned"]
+            return LANDSCAPE if turned else PORTRAIT
+        return PORTRAIT
+
+    def set_orientation(self, value: str) -> list[Edit]:
+        if self.orientation() is None:
+            return []
+        suffix = _SUFFIX if value == LANDSCAPE else ""
+        edits = []
+        sizes = self._paper_sizes()
+        for item, match in sizes:
+            # The other form, "a4" 'landscape, turns the music on an upright page.
+            name = match["name"].removesuffix(_SUFFIX) + suffix
+            code = self.text[item.start:item.end - len(item.code)]
+            edits.append(Edit(item.start, item.end, f'{code}{match["before"]}{name}")'))
+        if value == LANDSCAPE and not any(_is_global(item) for item, _match in sizes):
+            edits.append(self._add_to_paper(
+                f'#(set-paper-size "{_DEFAULT_PAPER}{suffix}")'))
+        return edits
+
+    # --- Finding and adding code ------------------------------------------
+
+    def _assignments(self, name: str) -> list[tuple[Expression, str]]:
+        """Settings such as `indent = 0` in \\paper blocks, with their values."""
+        # The value can be Scheme, which is blank in the structure's code.
+        pattern = re.compile(rf"(?<![\w.-]){name}\s*=")
+        value = re.compile(r"[^\s}]+")
+        schemes = {item.start: item.end for item in self.structure.expressions}
+        found = []
+        for block in self.papers:
+            for match in pattern.finditer(self.structure.code, block.open, block.end):
+                equals = self.structure.code.index("=", match.start())
+                start = re.compile(r"\s*").match(self.text, equals + 1).end()
+                plain = value.match(self.text, start)
+                end = schemes.get(start) or (plain.end() if plain else start)
+                found.append((Expression(match.start(), end,
+                                         self.text[match.start():end], block),
+                              self.text[start:end]))
+        found.sort(key=lambda item: not _is_global(item[0]))
+        return found
+
+    def _add_to_paper(self, code: str) -> Edit:
+        """Add a setting that applies to the whole file."""
+        # At the start of the first block, since setting the paper size there resets
+        # the margins that come before it.
+        for block in self.papers:
+            if (block.parent is None and not block.assigned
+                    and block.start < self.first_book):
+                return self._add_to_block(block, code)
+        return self._add_outside(f"\\paper {{\n  {code}\n}}")
+
+    def _add_to_block(self, block: Block, code: str) -> Edit:
+        line_end = self._free_line_end(block.open)
+        if line_end is None:
+            return Edit(block.open, block.open, f" {code}")
+        following = re.compile(r"\s*\n([ \t]*)[^\s}]").match(self.text, line_end)
+        indent = following[1] if following else self._indent(block.start) + "  "
+        return Edit(line_end, line_end, f"\n{indent}{code}")
+
+    def _add_outside(self, code: str) -> Edit:
+        """Add code after the lines at the top such as \\version, before any music."""
+        before = min([self.first_music, *(paper.start for paper in self.papers)])
+        items = [*self.structure.commands,
+                 *(item for item in self.structure.expressions
+                   if re.match(r"\(\s*set-", item.code))]
+        end = max((item.end for item in items
+                   if item.parent is None and item.end <= before), default=0)
+        if end == 0:
+            return Edit(0, 0, f"{code}\n\n")
+        line_end = self._free_line_end(end)
+        if line_end is None:
+            return Edit(end, end, f"\n\n{code}\n")
+        return Edit(line_end, line_end, f"\n\n{code}")
+
+    def _free_line_end(self, position: int) -> int | None:
+        """The end of the line, if only a one-line comment follows `position`."""
+        end = self.text.find("\n", position)
+        end = len(self.text) if end < 0 else end
+        rest = self.text[position:end].lstrip()
+        return end if not rest or re.match(r"%(?!\{)", rest) else None
+
+    def _indent(self, position: int) -> str:
+        start = self.text.rfind("\n", 0, position) + 1
+        return re.match(r"[ \t]*", self.text[start:])[0]

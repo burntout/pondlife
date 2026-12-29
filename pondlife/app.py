@@ -19,6 +19,7 @@ ACCELS = {
     "win.replace": ["<Control>h"],
     "win.find-next": ["<Control>g"],
     "win.find-previous": ["<Control><Shift>g"],
+    "win.page-layout": ["<Control><Shift>p"],
     "win.syntax-help": ["F1", "F9"],
     "win.show-help-overlay": ["<Control>question"],
     "win.render": ["F5", "<Control>r"],
