@@ -57,6 +57,7 @@ class Window(Adw.ApplicationWindow):
         self._length = 0  # of the text, in characters
         self._last_toast: Adw.Toast | None = None
         self._diagnostics: list[Diagnostic] = []
+        self._problem_summary = "No problems"  # as last announced
         self._allowed: list[str] = []  # folders that this score may also read
         self._blocked = ""  # folder that the user is being asked about
         self._engraver = Engraver(self._on_engraved)
@@ -527,6 +528,21 @@ class Window(Adw.ApplicationWindow):
                 row, ", ".join(filter(None, (kind, item.message, where))))
             self.problems.append(row)
         self.problem_panel.set_visible(bool(items))
+        self._announce_problems()
+
+    def _announce_problems(self) -> None:
+        """Tell screen readers the number of problems, but only when it changes."""
+        kinds = [item.severity for item in self._diagnostics]
+        errors, warnings = kinds.count("error"), kinds.count("warning")
+        parts = []
+        if errors:
+            parts.append(f"{errors} error" + ("s" if errors > 1 else ""))
+        if warnings:
+            parts.append(f"{warnings} warning" + ("s" if warnings > 1 else ""))
+        summary = ", ".join(parts) or "No problems"
+        if summary != self._problem_summary:
+            self._problem_summary = summary
+            self.announce(summary, Gtk.AccessibleAnnouncementPriority.MEDIUM)
 
     def _mark_tooltip(self, _attributes, mark) -> str:
         line = self.buffer.get_iter_at_mark(mark).get_line() + 1
