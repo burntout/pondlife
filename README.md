@@ -17,6 +17,13 @@ application grid, or run `pondlife file.ly`.
         gir1.2-gtksource-5 gir1.2-poppler-0.18 lilypond bubblewrap
     python3 -m pondlife file.ly
 
+## Example
+
+[examples/cant-help-lovin-dat-man.ly](examples/cant-help-lovin-dat-man.ly) is a lead sheet
+with chord names, repeat endings and a coda. It needs no other files:
+
+    pondlife examples/cant-help-lovin-dat-man.ly
+
 ## How it behaves
 
 - The score is re-engraved half a second after the last edit, from a scratch copy
