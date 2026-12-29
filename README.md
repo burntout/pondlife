@@ -13,3 +13,4 @@ Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
 | Shortcut | Action |
 | --- | --- |
 | Ctrl+N, Ctrl+O | New window, open |
+| Ctrl+S, Ctrl+Shift+S | Save, save as |

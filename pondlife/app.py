@@ -7,6 +7,8 @@ ACCELS = {
     "app.new": ["<Control>n"],
     "app.quit": ["<Control>q"],
     "win.open": ["<Control>o"],
+    "win.save": ["<Control>s"],
+    "win.save-as": ["<Control><Shift>s"],
     "window.close": ["<Control>w"],
 }
 
