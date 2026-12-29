@@ -16,6 +16,7 @@ from .spans import offset_of, symbol_span
 from .syntax_help import SyntaxHelp
 
 RENDER_DELAY_MS = 500
+SPINNER_DELAY_MS = 1000  # quick runs show no spinner, which would only distract
 UNTITLED = "Untitled.ly"
 TEMPLATE = """\\version "2.24.0"
 
@@ -37,6 +38,8 @@ class Window(Adw.ApplicationWindow):
                          width_request=600, height_request=300)
         self.source_file = GtkSource.File()
         self._timer = 0
+        self._engraving = False
+        self._spinner_timer = 0
         self._monitor = None
         self._disk_tag = None  # version of the file that the buffer is based on
         self._loading = False
@@ -101,8 +104,6 @@ class Window(Adw.ApplicationWindow):
         header.pack_end(Gtk.ToggleButton(
             icon_name="help-browser-symbolic", tooltip_text="Syntax Help",
             action_name="win.syntax-help"))
-        self.spinner = Gtk.Spinner(tooltip_text="Engraving")
-        header.pack_end(self.spinner)
 
         self.banner = Adw.Banner(title="The file has changed on disk",
                                  button_label="Reload")
@@ -195,6 +196,12 @@ class Window(Adw.ApplicationWindow):
             lambda _binding, name: name == "score")
         overlay = Gtk.Overlay(child=self.stack)
         overlay.add_overlay(zoom)
+        self.spinner = Gtk.Spinner(tooltip_text="Engraving", visible=False,
+                                   halign=Gtk.Align.END, valign=Gtk.Align.START,
+                                   margin_end=24, margin_top=24)
+        for name in ("osd", "score-spinner"):
+            self.spinner.add_css_class(name)
+        overlay.add_overlay(self.spinner)
         return overlay
 
     def _add_actions(self) -> None:
@@ -302,15 +309,34 @@ class Window(Adw.ApplicationWindow):
                 f"Install the “{missing}” package, then press F5.")
             return GLib.SOURCE_REMOVE
         folder = self.location.get_parent() if self.location else None
-        self.spinner.start()
+        self._set_engraving(True)
         self._sent = Snapshot(self.text)
         self._engraver.start(self._sent.text, self.file_name,
                              folder.get_path() if folder else None,
                              self._allowed)
         return GLib.SOURCE_REMOVE
 
-    def _on_engraved(self, result: Result) -> None:
+    def _set_engraving(self, engraving: bool) -> None:
+        self._engraving = engraving
+        if engraving:
+            if not self._spinner_timer:
+                self._spinner_timer = GLib.timeout_add(
+                    SPINNER_DELAY_MS, self._show_spinner)
+            return
+        if self._spinner_timer:
+            GLib.source_remove(self._spinner_timer)
+            self._spinner_timer = 0
         self.spinner.stop()
+        self.spinner.set_visible(False)
+
+    def _show_spinner(self) -> bool:
+        self._spinner_timer = 0
+        self.spinner.set_visible(True)
+        self.spinner.start()
+        return GLib.SOURCE_REMOVE
+
+    def _on_engraved(self, result: Result) -> None:
+        self._set_engraving(False)
         self._up_to_date = result.ok
         self._show_problems(result.diagnostics)
         self._ask_to_allow(result.blocked)
@@ -424,7 +450,7 @@ class Window(Adw.ApplicationWindow):
     # --- Printing ---------------------------------------------------------
 
     def print_score(self) -> None:
-        if self._loading or self._timer or self.spinner.get_spinning():
+        if self._loading or self._timer or self._engraving:
             # The preview does not show the latest edits yet.
             self._print_pending = True
         elif self.stack.get_visible_child_name() != "score":
@@ -553,7 +579,7 @@ class Window(Adw.ApplicationWindow):
             try:
                 loader.load_finish(result)
             except GLib.Error as error:
-                self.spinner.stop()
+                self._set_engraving(False)
                 self._print_pending = False
                 self._error(f"Could Not Open “{file.get_basename()}”", error)
                 return
@@ -703,6 +729,7 @@ class Window(Adw.ApplicationWindow):
         if self._selection_id:
             GLib.source_remove(self._selection_id)
             self._selection_id = 0
+        self._set_engraving(False)
         self._engraver.cancel()
         if self._monitor:
             self._monitor.cancel()
