@@ -8,14 +8,23 @@ The syntax help (F1) lists the major LilyPond syntax, with examples to copy:
 
 ![A search for “repeat” in the syntax help, beside the code and the score.](docs/screenshots/syntax-help.png)
 
+Find and replace (Ctrl+F, Ctrl+H) also shows each match in the score:
+
+![A search for a note, with the match marked in the code and in the score.](docs/screenshots/find.png)
+
 ## Install
 
-Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
+Needs Debian 13 (trixie) or later: GTK 4.14 and libadwaita 1.5 are the minimum.
 
-    sudo apt install ./pondlife_0.6.0_all.deb
+    sudo apt install ./pondlife_0.7.0_all.deb
 
 `apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
+
+To install it for one user only, install the packages listed under
+[Run from source](#run-from-source), then run this from a copy of the repository:
+
+    packaging/install-user.sh pondlife_0.7.0_all.deb
 
 ## Run from source
 
@@ -43,10 +52,15 @@ with chord names, repeat endings and a coda. It needs no other files:
   comes from an included file is not highlighted; PondLife names the file instead.
   Stems and bar lines are not linked to code, and for unusual syntax the highlight
   can start in the right place but be too short or too long.
+- With the keyboard, press Ctrl+Tab in the code to move to the score. Left and Right then
+  move between symbols in the order of the code, Up and Down move to the symbol above
+  or below, and Enter goes to the symbol's code. A screen reader reads out the code and
+  line number of each symbol.
 - Select code to highlight its symbols in the score, which scrolls to them if none is
   in view. A symbol counts even if only part of its code is selected, and music that is
   written once but played twice is highlighted in both places. To highlight the music
   of a variable, select the notes in its definition, not its name.
+- The zoom buttons appear when you move the pointer over the score, or reach them with Tab.
 - Relative `\include` paths resolve from the open file's folder. Press F5 after
   changing an included file.
 - The print button prints the score, on A4 unless you choose another paper size in
@@ -82,18 +96,31 @@ bugs in the Linux kernel, or in the PDF library that displays the result.
 | --- | --- |
 | Ctrl+N, Ctrl+O | New window, open |
 | Ctrl+S, Ctrl+Shift+S | Save, save as |
+| Ctrl+F, Ctrl+H | Find, find and replace |
+| Ctrl+G, Ctrl+Shift+G | Next match, previous match |
 | Ctrl+P | Print the score |
-| F1 | Show or hide the syntax help |
-| F5 | Refresh the score |
+| F1 or F9 | Show or hide the syntax help |
+| Ctrl+? | List all keyboard shortcuts |
+| F5 or Ctrl+R | Refresh the score |
 | Ctrl+plus, Ctrl+minus, Ctrl+0 | Zoom in, zoom out, fit width |
+
+## Translate
+
+The interface is in English, and can be translated. For German, for example:
+
+    msginit -i po/pondlife.pot -o po/de.po -l de    # then fill in po/de.po
+    echo de >> po/LINGUAS
+
+`packaging/update-translations.sh` brings the messages up to date after a change to the
+app. Messages from LilyPond itself stay in English.
 
 ## Develop
 
     python3 -m pytest             # needs python3-pytest
-    packaging/build-deb.sh        # writes dist/
+    packaging/build-deb.sh        # writes dist/; needs gettext once there are translations
 
-For each release, after changing the version, retake the screenshots. A test fails until
-this is done. To show a new feature, add a scene to the script. It needs `xvfb` and
-`xauth`:
+For each release, after changing the version, describe it in `data/*.metainfo.xml`, then
+retake the screenshots. A test fails until this is done. To show a new feature, add a
+scene to the script. It needs `xvfb` and `xauth`:
 
     xvfb-run -a -s "-screen 0 2600x1800x24" packaging/take-screenshots.py

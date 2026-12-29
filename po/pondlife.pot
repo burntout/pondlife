@@ -1,0 +1,864 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the pondlife package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: pondlife\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: pondlife/app.py data/io.github.burntout.PondLife.desktop
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Edit LilyPond files with a live score preview"
+msgstr ""
+
+#: pondlife/engraver.py
+#, python-brace-format
+msgid "Could not start LilyPond: {reason}"
+msgstr ""
+
+#: pondlife/engraver.py
+#, python-brace-format
+msgid "The sandbox failed: {reason}"
+msgstr ""
+
+#: pondlife/engraver.py
+#, python-brace-format
+msgid "LilyPond failed: {reason}"
+msgstr ""
+
+#: pondlife/find_bar.py pondlife/shortcuts.py
+msgid "Find"
+msgstr ""
+
+#: pondlife/find_bar.py pondlife/shortcuts.py
+msgid "Previous Match"
+msgstr ""
+
+#: pondlife/find_bar.py pondlife/shortcuts.py
+msgid "Next Match"
+msgstr ""
+
+#: pondlife/find_bar.py
+msgid "Close"
+msgstr ""
+
+#: pondlife/find_bar.py
+msgid "Replace with"
+msgstr ""
+
+#: pondlife/find_bar.py
+msgid "Replace With"
+msgstr ""
+
+#: pondlife/find_bar.py
+msgid "_Replace"
+msgstr ""
+
+#: pondlife/find_bar.py
+msgid "Replace _All"
+msgstr ""
+
+#: pondlife/find_bar.py
+msgid "No results"
+msgstr ""
+
+#: pondlife/find_bar.py
+#, python-brace-format
+msgid "{position} of {total}"
+msgstr ""
+
+#: pondlife/preview.py pondlife/shortcuts.py
+msgid "Score"
+msgstr ""
+
+#: pondlife/preview.py
+#, python-brace-format
+msgid "Page {number} of {total}"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "General"
+msgstr ""
+
+#: pondlife/shortcuts.py pondlife/window.py
+msgid "New Window"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Show or Hide the Syntax Help"
+msgstr ""
+
+#: pondlife/shortcuts.py pondlife/window.py
+msgid "Main Menu"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Close Window"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Quit"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "File"
+msgstr ""
+
+#: pondlife/shortcuts.py pondlife/window.py
+msgid "Open"
+msgstr ""
+
+#: pondlife/shortcuts.py pondlife/window.py
+msgid "Save"
+msgstr ""
+
+#: pondlife/shortcuts.py pondlife/window.py
+msgid "Save As"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Print the Score"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Code"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Undo"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Redo"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Find and Replace"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Move to the Next Pane"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Previous or Next Symbol"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Symbol Above or Below"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "First or Last Symbol"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Go to the Code of the Symbol"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "Refresh"
+msgstr ""
+
+#: pondlife/shortcuts.py pondlife/window.py
+msgid "Zoom In"
+msgstr ""
+
+#: pondlife/shortcuts.py pondlife/window.py
+msgid "Zoom Out"
+msgstr ""
+
+#: pondlife/shortcuts.py pondlife/window.py
+msgid "Fit Width"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Notes and Rests"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Notes"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Sharp: add “is”. Flat: add “es”"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Double sharp, double flat"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Rest"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Rest for a whole bar"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Invisible rest"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "An octave higher (') or lower (,)"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Relative octaves: each note is the closest one to the note before it"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Fixed octaves: every note is in the octave that starts at c'"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Always print an accidental, or print it in parentheses"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Print an octave lower, with an 8va line"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Transpose from C up to D"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Rhythm"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Whole, half, quarter, eighth, sixteenth"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "A length applies until the next one"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Dotted note"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Tie"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Triplet: three notes in the time of two"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Beam by hand"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Grace note"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Grace note with a slash and a slur"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Pickup: a first bar one quarter note long"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Bar check: warns if the bar is not full"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Clef, Key, Time and Tempo"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Clef: treble, alto, tenor or bass"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Key. Sharps and flats must still be written on the notes"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Minor key"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Time signature"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Print 4/4 as numbers, not as C"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Tempo"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Chords and Voices"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Notes played together"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Repeat the last chord"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Rolled chord"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Two voices on one staff"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Expression"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Slur"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Phrasing slur"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Staccato, tenuto, accent, marcato"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Fermata, trill, turn, mordent"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Loudness, from \\ppp to \\fff"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Get louder until \\!"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Get softer until the next dynamic"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Text above (^) or below (_)"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Italic text"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Fingering"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Sustain pedal"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Repeats and Bar Lines"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Repeat"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "First and second endings"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Write the music out several times"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Tremolo"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Double bar line"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Final bar line"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Rehearsal mark: the next letter"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Section name"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Start a new line, or a new page"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Appearance"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Stems up, down, automatic"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Small notes, then normal size"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Color one note"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Leave out the time signature"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Staves and Instruments"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "One staff"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Piano"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Group of named instruments"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Guitar tablature"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Drums: bass drum, snare, hi-hat"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Lyrics and Chord Names"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Lyrics: -- joins syllables, __ holds the last one"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Chord names: C, A minor, G seventh, F major seventh"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Song with chord names, melody and lyrics"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "The File"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "LilyPond version, on the first line"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Comment: ignored by LilyPond"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Comment over several lines"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Title and composer"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Name some music, then use it. Names have letters only"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Use another file"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "English note names: s is sharp, f is flat"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Paper size"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "Size of the music (normally 20)"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "Search syntax"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "Search Syntax"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "Goes inside { }"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "Goes outside { }"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "No Results Found"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "LilyPond Learning Manual"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "Copy"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "Copied to clipboard"
+msgstr ""
+
+#: pondlife/window.py
+msgid "No problems"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Save _As…"
+msgstr ""
+
+#: pondlife/window.py
+msgid "_Refresh Score"
+msgstr ""
+
+#: pondlife/window.py
+msgid "_Find…"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Find and R_eplace…"
+msgstr ""
+
+#: pondlife/window.py
+msgid "_Syntax Help"
+msgstr ""
+
+#: pondlife/window.py
+msgid "_Keyboard Shortcuts"
+msgstr ""
+
+#: pondlife/window.py
+msgid "_About PondLife"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Print"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Syntax Help"
+msgstr ""
+
+#: pondlife/window.py
+msgid "The file has changed on disk"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Reload"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Allow"
+msgstr ""
+
+#: pondlife/window.py
+msgid "LilyPond Code"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Problems"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Engraving"
+msgstr ""
+
+#: pondlife/window.py
+msgid "_Close"
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid "{name} Is Not Installed"
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid "Install the “{package}” package, then press F5."
+msgstr ""
+
+#: pondlife/window.py
+msgid "No Score"
+msgstr ""
+
+#: pondlife/window.py
+msgid "This file does not produce any printed music."
+msgstr ""
+
+#: pondlife/window.py
+msgid "Could Not Engrave the Score"
+msgstr ""
+
+#: pondlife/window.py
+msgid "The problems are listed below the editor."
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid ""
+"This score includes a file from another folder. Allow it to read “{folder}”?"
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid "This comes from another file, “{name}”"
+msgstr ""
+
+#: pondlife/window.py
+msgid "This symbol has no code"
+msgstr ""
+
+#: pondlife/window.py
+msgid "The code for this symbol has been deleted"
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid "{code}, line {line}"
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid "{count} highlighted symbol"
+msgid_plural "{count} highlighted symbols"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pondlife/window.py
+msgid "Print the Score as Shown?"
+msgstr ""
+
+#: pondlife/window.py
+msgid ""
+"The text has an error, so the score on screen may be incomplete or lack your "
+"latest changes. The problems are listed below the editor."
+msgstr ""
+
+#: pondlife/window.py
+msgid "_Cancel"
+msgstr ""
+
+#: pondlife/window.py
+msgid "_Print"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Could Not Print the Score"
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid "Line {line}"
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid "{file}, line {line}"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Error"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Warning"
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid "{count} error"
+msgid_plural "{count} errors"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid "{count} warning"
+msgid_plural "{count} warnings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pondlife/window.py
+msgid "LilyPond Files"
+msgstr ""
+
+#: pondlife/window.py
+msgid "All Files"
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid "Could Not Open “{name}”"
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid "Could Not Save “{name}”"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Overwrite Newer Version?"
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid ""
+"“{name}” was changed by another program. Saving will discard those changes."
+msgstr ""
+
+#: pondlife/window.py
+msgid "_Overwrite"
+msgstr ""
+
+#: pondlife/window.py
+msgid "Save Changes?"
+msgstr ""
+
+#: pondlife/window.py
+#, python-brace-format
+msgid ""
+"“{name}” has unsaved changes. Changes which are not saved will be "
+"permanently lost."
+msgstr ""
+
+#: pondlife/window.py
+msgid "_Discard"
+msgstr ""
+
+#: pondlife/window.py
+msgid "_Save"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.desktop
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "PondLife"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.desktop
+msgid "LilyPond Editor"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.desktop
+msgid "LilyPond;music;score;notation;engraving;"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "burntout"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid ""
+"PondLife is an editor for LilyPond, the text language for engraving sheet "
+"music. The score is shown beside its code, and is refreshed as you type."
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid ""
+"Click a symbol in the score to find its code, or select code to highlight it "
+"in the score"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Look up the major LilyPond syntax, with examples to copy"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Print the score"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid ""
+"Open files from other people more safely, because LilyPond runs in a sandbox"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "A melody beside its score, with two bars selected"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "The syntax help, with examples of repeats"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "A search, with the match marked in the code and in the score"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "PondLife now follows the GNOME guidelines more closely:"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Find and replace text"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Move between the symbols of the score with the keyboard"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Names, problems and symbols are available to screen readers"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Zoom the score with a pinch"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "See all keyboard shortcuts in one window"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Selecting code highlights its symbols in the score."
+msgstr ""

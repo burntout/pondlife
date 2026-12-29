@@ -2,6 +2,8 @@
 
 from gi.repository import Adw, GLib, Gtk
 
+from .accessible import set_accessible_name
+from .i18n import _
 from .syntax import SECTIONS, Entry
 
 MANUAL = "https://lilypond.org/doc/v2.24/Documentation/learning/index.html"
@@ -11,8 +13,9 @@ class SyntaxHelp(Gtk.Box):
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self._sections = []  # (expander, [(row, searchable text)])
-        self.search = Gtk.SearchEntry(placeholder_text="Search syntax",
+        self.search = Gtk.SearchEntry(placeholder_text=_("Search syntax"),
                                       margin_top=12, margin_start=12, margin_end=12)
+        set_accessible_name(self.search, _("Search Syntax"))
         self.search.connect("search-changed", self._on_search)
         self.search.connect("stop-search", lambda entry: entry.set_text(""))
         self.append(self.search)
@@ -25,7 +28,7 @@ class SyntaxHelp(Gtk.Box):
         for section in SECTIONS:
             expander = Adw.ExpanderRow(
                 title=section.title,
-                subtitle="Goes inside { }" if section.in_music else "Goes outside { }")
+                subtitle=_("Goes inside { }") if section.in_music else _("Goes outside { }"))
             rows = []
             for entry in section.entries:
                 row = self._entry_row(entry)
@@ -35,9 +38,9 @@ class SyntaxHelp(Gtk.Box):
             self._sections.append((expander, rows))
             sections.append(expander)
         content.append(sections)
-        self._no_results = Gtk.Label(label="No Results Found", visible=False)
+        self._no_results = Gtk.Label(label=_("No Results Found"), visible=False)
         content.append(self._no_results)
-        content.append(Gtk.LinkButton(uri=MANUAL, label="LilyPond Learning Manual"))
+        content.append(Gtk.LinkButton(uri=MANUAL, label=_("LilyPond Learning Manual")))
         self.append(Gtk.ScrolledWindow(
             child=content, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER))
 
@@ -62,7 +65,7 @@ class SyntaxHelp(Gtk.Box):
                             subtitle=GLib.markup_escape_text(entry.code),
                             activatable=False)
         row.add_css_class("syntax-example")
-        copy = Gtk.Button(icon_name="edit-copy-symbolic", tooltip_text="Copy",
+        copy = Gtk.Button(icon_name="edit-copy-symbolic", tooltip_text=_("Copy"),
                           valign=Gtk.Align.CENTER)
         copy.add_css_class("flat")
         copy.connect("clicked", self._copy, entry.code)
@@ -71,4 +74,4 @@ class SyntaxHelp(Gtk.Box):
 
     def _copy(self, _button, code: str) -> None:
         self.get_clipboard().set(code)
-        self.get_root().toasts.add_toast(Adw.Toast(title="Copied to clipboard"))
+        self.get_root().toasts.add_toast(Adw.Toast(title=_("Copied to clipboard")))

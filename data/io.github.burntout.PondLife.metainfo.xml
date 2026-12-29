@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.burntout.PondLife</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>PondLife</name>
+  <summary>Edit LilyPond files with a live score preview</summary>
+  <developer id="io.github.burntout">
+    <name>burntout</name>
+  </developer>
+  <description>
+    <p>PondLife is an editor for LilyPond, the text language for engraving sheet music.
+      The score is shown beside its code, and is refreshed as you type.</p>
+    <ul>
+      <li>Click a symbol in the score to find its code, or select code to highlight it in the score</li>
+      <li>Look up the major LilyPond syntax, with examples to copy</li>
+      <li>Print the score</li>
+      <li>Open files from other people more safely, because LilyPond runs in a sandbox</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.burntout.PondLife.desktop</launchable>
+  <url type="homepage">https://github.com/burntout/pondlife</url>
+  <url type="bugtracker">https://github.com/burntout/pondlife/issues</url>
+  <url type="vcs-browser">https://github.com/burntout/pondlife</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A melody beside its score, with two bars selected</caption>
+      <image>https://raw.githubusercontent.com/burntout/pondlife/main/docs/screenshots/editing.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The syntax help, with examples of repeats</caption>
+      <image>https://raw.githubusercontent.com/burntout/pondlife/main/docs/screenshots/syntax-help.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A search, with the match marked in the code and in the score</caption>
+      <image>https://raw.githubusercontent.com/burntout/pondlife/main/docs/screenshots/find.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.7.0" date="2026-12-29">
+      <description>
+        <p>PondLife now follows the GNOME guidelines more closely:</p>
+        <ul>
+          <li>Find and replace text</li>
+          <li>Move between the symbols of the score with the keyboard</li>
+          <li>Names, problems and symbols are available to screen readers</li>
+          <li>Zoom the score with a pinch</li>
+          <li>See all keyboard shortcuts in one window</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.6.0" date="2026-12-29">
+      <description><p>Selecting code highlights its symbols in the score.</p></description>
+    </release>
+  </releases>
+</component>

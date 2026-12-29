@@ -3,6 +3,7 @@ from pathlib import Path
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, GtkSource
 
 from . import APP_ID, __version__
+from .i18n import _
 from .window import Window
 
 DATA = Path(__file__).parent / "data"
@@ -14,8 +15,13 @@ ACCELS = {
     "win.save": ["<Control>s"],
     "win.save-as": ["<Control><Shift>s"],
     "win.print": ["<Control>p"],
-    "win.syntax-help": ["F1"],
-    "win.render": ["F5"],
+    "win.find": ["<Control>f"],
+    "win.replace": ["<Control>h"],
+    "win.find-next": ["<Control>g"],
+    "win.find-previous": ["<Control><Shift>g"],
+    "win.syntax-help": ["F1", "F9"],
+    "win.show-help-overlay": ["<Control>question"],
+    "win.render": ["F5", "<Control>r"],
     "win.zoom-in": ["<Control>plus", "<Control>equal", "<Control>KP_Add"],
     "win.zoom-out": ["<Control>minus", "<Control>KP_Subtract"],
     "win.zoom-fit": ["<Control>0"],
@@ -78,5 +84,5 @@ class Application(Adw.Application):
             application_name="PondLife",
             application_icon=APP_ID,
             version=__version__,
-            comments="Edit LilyPond files with a live score preview",
+            comments=_("Edit LilyPond files with a live score preview"),
         ).present(self.get_active_window())

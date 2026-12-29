@@ -1,14 +1,19 @@
 """A scrolling, zoomable view of engraved PDF pages."""
 
 import cairo
-from gi.repository import Gdk, GLib, GObject, Graphene, Gtk, Poppler
+from gi.repository import Adw, Gdk, GLib, GObject, Graphene, Gtk, Poppler
 
+from .accessible import set_accessible_name
+from .i18n import _
 from .links import Link, link_at, read_links
+from .reading_order import Symbol, nearest, next_vertically, reading_order
 
 MARGIN = 18
 SPACING = 18
 CLICK_TOLERANCE = 4  # pixels
 HIGHLIGHT = 0.976, 0.941, 0.42  # the yellow that marks code in the editor
+OUTLINE = 0.45, 0.25, 0.0  # dark enough to stand out from the paper
+CURSOR = 0.11, 0.44, 0.85
 HIGHLIGHT_PADDING = 3  # points, so that single notes stand out too
 MIN_ZOOM, MAX_ZOOM = 0.25, 5.0
 
@@ -17,12 +22,14 @@ class _Page(Gtk.DrawingArea):
     """One sheet of paper, rasterised lazily and cached until size changes."""
 
     def __init__(self):
-        super().__init__(halign=Gtk.Align.CENTER)
+        super().__init__(halign=Gtk.Align.CENTER,
+                         accessible_role=Gtk.AccessibleRole.IMG)
         self.add_css_class("card")
         self.add_css_class("score-page")
         self.page = None
         self.zoom = 1.0
         self.highlights: list[Link] = []
+        self.current: Link | None = None  # the symbol that the keyboard is on
         self._surface = None
         self.set_draw_func(self._draw)
 
@@ -38,6 +45,11 @@ class _Page(Gtk.DrawingArea):
     def highlight(self, links: list[Link]) -> None:
         if links != self.highlights:
             self.highlights = links
+            self.queue_draw()
+
+    def mark_current(self, link: Link | None) -> None:
+        if link != self.current:
+            self.current = link
             self.queue_draw()
 
     def realise_raster(self) -> None:
@@ -70,17 +82,48 @@ class _Page(Gtk.DrawingArea):
             context.set_source_rgb(1, 1, 1)
         context.paint()
         if self.highlights:
-            # Multiplying tints the paper and leaves the ink black. One fill for
-            # all of the areas keeps them the same colour where they overlap.
-            context.scale(self.zoom, self.zoom)
-            context.set_operator(cairo.OPERATOR_MULTIPLY)
-            context.set_source_rgb(*HIGHLIGHT)
-            for link in self.highlights:
-                context.rectangle(
-                    link.left - HIGHLIGHT_PADDING, link.top - HIGHLIGHT_PADDING,
-                    link.right - link.left + 2 * HIGHLIGHT_PADDING,
-                    link.bottom - link.top + 2 * HIGHLIGHT_PADDING)
-            context.fill()
+            context.save()
+            self._draw_highlights(context)
+            context.restore()
+        if self.current:
+            self._draw_current(context, self.current)
+
+    def _draw_current(self, context, link: Link) -> None:
+        # Outside of a highlight's outline, so that both can be seen.
+        left, top, right, bottom = (
+            edge * self.zoom + side * (HIGHLIGHT_PADDING * self.zoom + 4)
+            for edge, side in ((link.left, -1), (link.top, -1),
+                               (link.right, 1), (link.bottom, 1)))
+        context.rectangle(left, top, right - left, bottom - top)
+        context.set_source_rgb(*CURSOR)
+        context.set_line_width(3)
+        context.stroke()
+
+    def _draw_highlights(self, context) -> None:
+        """Mark areas with a colour and an outline, since not everyone sees both."""
+        context.save()
+        context.scale(self.zoom, self.zoom)
+        for link in self.highlights:
+            context.rectangle(
+                link.left - HIGHLIGHT_PADDING, link.top - HIGHLIGHT_PADDING,
+                link.right - link.left + 2 * HIGHLIGHT_PADDING,
+                link.bottom - link.top + 2 * HIGHLIGHT_PADDING)
+        context.restore()
+        contrast = Adw.StyleManager.get_default().get_high_contrast()
+        context.set_source_rgb(*((0, 0, 0) if contrast else OUTLINE))
+        context.set_line_width(6 if contrast else 3)  # half of it stays visible
+        context.stroke_preserve()
+        # Clean the inside, so that only the outer edge of overlapping areas is left.
+        context.clip()
+        if self._surface:
+            context.set_source_surface(self._surface, 0, 0)
+        else:
+            context.set_source_rgb(1, 1, 1)
+        context.paint()
+        # Multiplying tints the paper and leaves the ink black.
+        context.set_operator(cairo.OPERATOR_MULTIPLY)
+        context.set_source_rgb(*HIGHLIGHT)
+        context.paint()
 
 
 class ScorePreview(Gtk.ScrolledWindow):
@@ -88,13 +131,26 @@ class ScorePreview(Gtk.ScrolledWindow):
     def clicked(self, link: Link | None) -> None:
         """The score was clicked, on the symbol with this link or on none."""
 
+    @GObject.Signal(arg_types=(object,))
+    def moved(self, link: Link) -> None:
+        """The keyboard went to the symbol with this link."""
+
+    @GObject.Signal(arg_types=(object,))
+    def chosen(self, link: Link) -> None:
+        """Enter was pressed on the symbol with this link."""
+
     def __init__(self):
-        super().__init__(hexpand=True, vexpand=True)
+        super().__init__(hexpand=True, vexpand=True,
+                         accessible_role=Gtk.AccessibleRole.GROUP)
+        set_accessible_name(self, _("Score"))
         self._documents = []  # keeps the PDF data behind the pages alive
         self._pages = []
         self._links: list[list[Link]] = []  # for each page
         self._widgets: list[_Page] = []
+        self._order: list[Symbol] = []  # for the keyboard
+        self._current: Symbol | None = None
         self._zoom: float | None = None  # None means fit to width
+        self._pinch_zoom = 1.0  # when the current pinch began
         self._update_id = 0
         self._box = Gtk.Box(
             orientation=Gtk.Orientation.VERTICAL,
@@ -117,6 +173,17 @@ class ScorePreview(Gtk.ScrolledWindow):
         )
         scroll.connect("scroll", self._on_scroll)
         self.add_controller(scroll)
+        pinch = Gtk.GestureZoom(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        pinch.connect("begin", self._on_pinch_begin)
+        pinch.connect("scale-changed", self._on_pinch)
+        self.add_controller(pinch)
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self._on_key)
+        self.add_controller(keys)
+        focus = Gtk.EventControllerFocus()
+        focus.connect("enter", lambda *_: self._show_current(True))
+        focus.connect("leave", lambda *_: self._show_current(False))
+        self.add_controller(focus)
 
     @property
     def page_count(self) -> int:
@@ -148,6 +215,9 @@ class ScorePreview(Gtk.ScrolledWindow):
             for index in range(document.get_n_pages())
         ]
         self._links = [read_links(page) for page in self._pages]
+        self._order = reading_order(self._links)
+        if self._current:  # stay near the same place
+            self._current = nearest(self._order, self._current)
         while len(self._widgets) < len(self._pages):
             widget = _Page()
             self._add_pointer(widget)
@@ -155,14 +225,23 @@ class ScorePreview(Gtk.ScrolledWindow):
             self._box.append(widget)
         while len(self._widgets) > len(self._pages):
             self._box.remove(self._widgets.pop())
+        for number, widget in enumerate(self._widgets, 1):
+            set_accessible_name(widget, _("Page {number} of {total}").format(
+                number=number, total=len(self._widgets)))
+        self._show_current(self.has_focus())
         self._update()
 
-    def highlight(self, symbols: list[tuple[int, Link]]) -> None:
+    def highlight(self, symbols: list[Symbol]) -> None:
         """Mark these symbols, each a page index and a link, and no others."""
         for index, widget in enumerate(self._widgets):
             widget.highlight([link for page, link in symbols if page == index])
 
-    def reveal(self, symbols: list[tuple[int, Link]]) -> None:
+    def redraw(self) -> None:
+        """Draw the highlights again, after a change to how they look."""
+        for widget in self._widgets:
+            widget.queue_draw()
+
+    def reveal(self, symbols: list[Symbol]) -> None:
         """Scroll to the first of these symbols, unless one is in view already."""
         areas = [self._area(page, link) for page, link in symbols]
         across, down = self.get_hadjustment(), self.get_vadjustment()
@@ -182,14 +261,39 @@ class ScorePreview(Gtk.ScrolledWindow):
     def _area(self, page: int, link: Link) -> tuple[float, float, float, float]:
         """The edges of a symbol, in the coordinates of the scrolled content."""
         widget = self._widgets[page]
-        _, corner = widget.compute_point(self._box, Graphene.Point())
+        _found, corner = widget.compute_point(self._box, Graphene.Point())
         x, y, zoom = corner.x + MARGIN, corner.y + MARGIN, widget.zoom
         return (x + link.left * zoom, y + link.top * zoom,
                 x + link.right * zoom, y + link.bottom * zoom)
 
     def zoom_by(self, factor: float) -> None:
-        self._zoom = min(MAX_ZOOM, max(MIN_ZOOM, self.zoom * factor))
+        self._set_zoom(self.zoom * factor)
+
+    def _set_zoom(self, zoom: float) -> None:
+        self._zoom = min(MAX_ZOOM, max(MIN_ZOOM, zoom))
         self._update()
+
+    def _on_pinch_begin(self, _gesture, _sequence) -> None:
+        self._pinch_zoom = self.zoom
+
+    def _on_pinch(self, gesture, scale: float) -> None:
+        found, x, y = gesture.get_bounding_box_center()
+        if found:
+            self._zoom_around(self._pinch_zoom * scale, x, y)
+
+    def _zoom_around(self, zoom: float, x: float, y: float) -> None:
+        """Change the zoom, but keep the music at this point of the view in place."""
+        before = self.zoom
+        self._set_zoom(zoom)
+        for adjustment, point in ((self.get_hadjustment(), x),
+                                  (self.get_vadjustment(), y)):
+            place = adjustment.get_value() + point - MARGIN
+            value = place * self.zoom / before + MARGIN - point
+            # The new size is not known until the next layout, which also corrects
+            # this one. The old size could cut the new position short.
+            adjustment.set_upper(max(adjustment.get_upper(),
+                                     value + adjustment.get_page_size()))
+            adjustment.set_value(value)
 
     def zoom_fit(self) -> None:
         self._zoom = None
@@ -220,6 +324,44 @@ class ScorePreview(Gtk.ScrolledWindow):
     def _on_motion(self, controller, x: float, y: float) -> None:
         widget = controller.get_widget()
         widget.set_cursor_from_name("pointer" if self._link_at(widget, x, y) else None)
+
+    def _on_key(self, _controller, key, _code, state) -> bool:
+        if state & Gtk.accelerator_get_default_mod_mask() or not self._order:
+            return False
+        if key in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_space):
+            if self._current:
+                self.emit("chosen", self._current[1])
+            return True
+        target = self._target(key)
+        if target is None:
+            return False
+        if target == self._current:
+            self.error_bell()  # there is nothing further that way
+            return True
+        self._current = target
+        self._show_current(True)
+        self.reveal([target])
+        self.emit("moved", target[1])
+        return True
+
+    def _target(self, key: int) -> Symbol | None:
+        """Where a key leads from the current symbol, or None for other keys."""
+        order, current = self._order, self._current
+        if key in (Gdk.KEY_Home, Gdk.KEY_End):
+            return order[0 if key == Gdk.KEY_Home else -1]
+        if key not in (Gdk.KEY_Left, Gdk.KEY_Right, Gdk.KEY_Up, Gdk.KEY_Down):
+            return None
+        if current is None:
+            return order[0]
+        if key in (Gdk.KEY_Up, Gdk.KEY_Down):
+            return next_vertically(order, current, key == Gdk.KEY_Down) or current
+        index = order.index(current) + (1 if key == Gdk.KEY_Right else -1)
+        return order[min(max(index, 0), len(order) - 1)]
+
+    def _show_current(self, visible: bool) -> None:
+        for index, widget in enumerate(self._widgets):
+            here = visible and self._current and self._current[0] == index
+            widget.mark_current(self._current[1] if here else None)
 
     def _on_scroll(self, controller, _dx, dy) -> bool:
         if not controller.get_current_event_state() & Gdk.ModifierType.CONTROL_MASK:

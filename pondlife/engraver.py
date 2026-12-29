@@ -15,6 +15,7 @@ from gi.repository import GLib
 
 from . import sandbox
 from .diagnostics import Diagnostic, parse
+from .i18n import _
 
 
 @dataclass
@@ -117,7 +118,8 @@ class Engraver:
                 )
         except OSError as error:
             self._cleanup()
-            message = f"Could not start LilyPond: {error.strerror}"
+            message = _("Could not start LilyPond: {reason}").format(
+                reason=error.strerror)
             self._on_done(
                 Result(False, [], [Diagnostic("error", message)])
             )
@@ -155,8 +157,9 @@ class Engraver:
         found = parse(log)
         if not ok and not any(d.severity == "error" for d in found):
             last = (log.strip().splitlines() or ["no output"])[-1]
-            what = "The sandbox" if last.startswith("bwrap: ") else "LilyPond"
-            found.append(Diagnostic("error", f"{what} failed: {last}"))
+            message = (_("The sandbox failed: {reason}") if last.startswith("bwrap: ")
+                       else _("LilyPond failed: {reason}"))
+            found.append(Diagnostic("error", message.format(reason=last)))
         self._on_done(Result(ok, pdfs, found, log, blocked, self._source))
 
     def _cleanup(self) -> None:
