@@ -9,6 +9,7 @@ from .engraver import Engraver, Result
 from .links import Link
 from .preview import ScorePreview
 from .printing import ScorePrint
+from .selection import SymbolIndex
 from .snapshot import Snapshot
 from .spans import offset_of, symbol_span
 from .syntax_help import SyntaxHelp
@@ -44,6 +45,8 @@ class Window(Adw.ApplicationWindow):
         self._print_pending = False  # print once the current run ends
         self._sent = Snapshot()  # the text given to the current or latest run
         self._shown = Snapshot()  # the text that the visible score was made from
+        self._symbols = SymbolIndex([], self._shown)  # of the visible score
+        self._selection_id = 0
         self._length = 0  # of the text, in characters
         self._last_toast: Adw.Toast | None = None
         self._diagnostics: list[Diagnostic] = []
@@ -64,6 +67,9 @@ class Window(Adw.ApplicationWindow):
         self.buffer.connect_after("insert-text", self._on_inserted)
         self.buffer.connect("delete-range", self._on_deleting)
         self.buffer.connect("changed", self._on_changed)
+        # The second signal covers a selection that ends because it was deleted.
+        self.buffer.connect("mark-set", self._on_mark_set)
+        self.buffer.connect("notify::has-selection", self._queue_selection)
         self.buffer.connect("modified-changed", self._sync_title)
         self.connect("close-request", self._on_close_request)
         self._sync_title()
@@ -313,6 +319,8 @@ class Window(Adw.ApplicationWindow):
             self.preview.show_pdfs(result.pdfs)
             self._sent.source = result.source
             self._shown = self._sent
+            self._symbols = SymbolIndex(self.preview.links, self._shown)
+            self._queue_selection()
             self.stack.set_visible_child_name("score")
             self._has_score = result.ok
         elif result.ok:
@@ -380,6 +388,25 @@ class Window(Adw.ApplicationWindow):
 
     def _clear_highlight(self) -> None:
         self.buffer.remove_tag(self.highlight, *self.buffer.get_bounds())
+
+    # --- From the code to the score ---------------------------------------
+
+    def _on_mark_set(self, buffer, _position, mark) -> None:
+        if mark in (buffer.get_insert(), buffer.get_selection_bound()):
+            self._queue_selection()
+
+    def _queue_selection(self, *_args) -> None:
+        # One change of selection moves two marks, so wait until it is complete.
+        if not self._selection_id:
+            self._selection_id = GLib.idle_add(self._show_selection)
+
+    def _show_selection(self) -> bool:
+        self._selection_id = 0
+        bounds = self.buffer.get_selection_bounds()
+        symbols = self._symbols.symbols_in(
+            *(position.get_offset() for position in bounds)) if bounds else []
+        self.preview.highlight(symbols)
+        return GLib.SOURCE_REMOVE
 
     def _toast(self, title: str) -> None:
         # No markup, since the title can contain a file's name.
@@ -663,6 +690,9 @@ class Window(Adw.ApplicationWindow):
 
     def _dispose(self) -> None:
         self._stop_timer()
+        if self._selection_id:
+            GLib.source_remove(self._selection_id)
+            self._selection_id = 0
         self._engraver.cancel()
         if self._monitor:
             self._monitor.cancel()
