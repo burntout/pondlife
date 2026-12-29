@@ -1,0 +1,98 @@
+"""Changes to the page layout settings in LilyPond text."""
+
+import pytest
+
+from pondlife.page_layout import LANDSCAPE, PORTRAIT, apply, changes, read
+
+
+def change(text, setting, value):
+    result = apply(text, changes(text, setting, value))
+    assert getattr(read(result), setting) == value
+    return result
+
+
+def test_orientation_is_added_after_the_first_lines():
+    text = '\\version "2.24.0"  % old\n\\include "a.ly"\n\n{ c1 }\n'
+    assert change(text, "orientation", LANDSCAPE) == (
+        '\\version "2.24.0"  % old\n\\include "a.ly"\n\n'
+        '\\paper {\n  #(set-paper-size "a4landscape")\n}\n\n{ c1 }\n')
+
+
+def test_an_include_among_the_music_is_not_among_the_first_lines():
+    text = '{ c1 }\n\\include "more.ly"\n'
+    assert change(text, "orientation", LANDSCAPE).startswith("\\paper {")
+
+
+def test_the_paper_size_is_kept():
+    text = '\\paper { #(set-paper-size "letter") }\n{ c1 }'
+    turned = change(text, "orientation", LANDSCAPE)
+    assert '#(set-paper-size "letterlandscape")' in turned
+    assert change(turned, "orientation", PORTRAIT) == text
+
+
+def test_the_form_that_turns_only_the_music_is_replaced():
+    text = "\\paper { #(set-paper-size \"a5\" 'landscape) }"
+    assert read(text).orientation == LANDSCAPE
+    assert change(text, "orientation", LANDSCAPE) == (
+        '\\paper { #(set-paper-size "a5landscape") }')
+
+
+def test_the_size_goes_before_the_margins_which_it_would_reset():
+    text = "\\paper {  % mine\n    top-margin = 18\\mm\n}\n"
+    assert change(text, "orientation", LANDSCAPE) == (
+        '\\paper {  % mine\n    #(set-paper-size "a4landscape")\n'
+        "    top-margin = 18\\mm\n}\n")
+
+
+@pytest.mark.parametrize("block", [
+    "\\paper { indent = 0 }",
+    "\\paper { %{ a\n b %} indent = 0 }",
+    "\\paper { #(define x\n 1)\n indent = 0 }",
+])
+def test_the_setting_goes_beside_code_on_the_same_line(block):
+    assert change(block, "orientation", LANDSCAPE) == block.replace(
+        "{", '{ #(set-paper-size "a4landscape")', 1)
+
+
+def test_every_book_is_turned():
+    text = ('\\book { \\paper { #(set-paper-size "a5") } { c1 } }\n'
+            "\\book { { d1 } }\n\\paper { indent = 0 }\n")
+    result = change(text, "orientation", LANDSCAPE)
+    assert result.startswith('\\paper {\n  #(set-paper-size "a4landscape")\n}\n\n\\book')
+    assert '\\book { \\paper { #(set-paper-size "a5landscape") }' in result
+
+
+@pytest.mark.parametrize("text", [
+    "\\paper { paper-width = 20\\cm }",
+    "\\paper { #(set-paper-size '(cons (* 10 cm) (* 20 cm))) }",
+])
+def test_an_unusual_paper_size_is_left_alone(text):
+    assert read(text).orientation is None
+    assert changes(text, "orientation", LANDSCAPE) == []
+
+
+@pytest.mark.parametrize("text", [
+    '% \\paper { #(set-paper-size "a4landscape") }\n{ c1 }',
+    '%{ \\paper { #(set-paper-size "a4landscape") } %}\n{ c1 }',
+    '\\markup "\\\\paper { #(set-paper-size \\"a4landscape\\") }"',
+])
+def test_only_code_counts(text):
+    assert read(text).orientation == PORTRAIT
+
+
+@pytest.mark.parametrize("text", [
+    "\\paper {", "}", '{ c1 } \\markup "a } {', "#(define x", "#(f #{ { c1 #})",
+])
+def test_unmatched_brackets(text):
+    assert changes(text, "orientation", LANDSCAPE) == []
+
+
+@pytest.mark.parametrize("text", [
+    "#(define (f x) ; a ) comment {\n (string #\\{ #\\) \"}\"))",
+    "f = #(define-music-function (m) (ly:music?) #{ { #m $m #'(a . b) } #})",
+    "{ \\override Stem.color = #red c1 -\\tweak x ##f d }",
+    "<< { c1 } \\\\ { d1 } >>",
+    "#(define-public a #! { !# 1) #| ( |#",
+])
+def test_brackets_that_match(text):
+    assert read(text) is not None

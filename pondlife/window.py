@@ -4,6 +4,7 @@ import os
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource, Pango
 
+from . import page_layout
 from .accessible import set_accessible_description, set_accessible_name
 from .diagnostics import Diagnostic
 from .engraver import Engraver, Result
@@ -11,6 +12,7 @@ from .find_bar import FindBar
 from .i18n import _, ngettext
 from .links import Link
 from .overlay_controls import OverlayControls
+from .page_layout_panel import PageLayoutPanel
 from .preview import ScorePreview
 from .printing import ScorePrint
 from .selection import SymbolIndex
@@ -105,6 +107,9 @@ class Window(Adw.ApplicationWindow):
         section.append(_("Find and R_eplace…"), "win.replace")
         menu.append_section(None, section)
         section = Gio.Menu()
+        section.append(_("Page _Layout"), "win.page-layout")
+        menu.append_section(None, section)
+        section = Gio.Menu()
         section.append(_("_Syntax Help"), "win.syntax-help")
         section.append(_("_Keyboard Shortcuts"), "win.show-help-overlay")
         section.append(_("_About PondLife"), "app.about")
@@ -116,6 +121,9 @@ class Window(Adw.ApplicationWindow):
         header.pack_end(Gtk.ToggleButton(
             icon_name="help-browser-symbolic", tooltip_text=_("Syntax Help"),
             action_name="win.syntax-help"))
+        header.pack_end(Gtk.ToggleButton(
+            icon_name="document-page-setup-symbolic", tooltip_text=_("Page Layout"),
+            action_name="win.page-layout"))
 
         self.banner = Adw.Banner(title=_("The file has changed on disk"),
                                  button_label=_("Reload"))
@@ -130,12 +138,16 @@ class Window(Adw.ApplicationWindow):
                           start_child=self._build_editor(),
                           end_child=self._build_preview())
         self.help = SyntaxHelp()
+        self.page_layout = PageLayoutPanel(self._change_page_layout)
+        self.sidebar = Gtk.Stack()
+        self.sidebar.add_named(self.help, "syntax-help")
+        self.sidebar.add_named(self.page_layout, "page-layout")
         self.split = Adw.OverlaySplitView(
-            content=paned, sidebar=self.help, show_sidebar=False,
+            content=paned, sidebar=self.sidebar, show_sidebar=False,
             sidebar_position=Gtk.PackType.END, max_sidebar_width=360)
-        self.split.connect("notify::show-sidebar", self._on_help_toggled)
-        # A narrow window has no room for a third column, so the help then
-        # covers part of the score.
+        self.split.connect("notify::show-sidebar", self._sync_sidebar)
+        # A narrow window has no room for a third column, so the sidebar
+        # then covers part of the score.
         narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 960sp"))
         narrow.add_setter(self.split, "collapsed", True)
         self.add_breakpoint(narrow)
@@ -243,11 +255,33 @@ class Window(Adw.ApplicationWindow):
             GObject.BindingFlags.SYNC_CREATE,
             lambda _binding, name: name == "score")
         self.set_help_overlay(shortcuts_window())  # adds win.show-help-overlay
-        self.add_action(Gio.PropertyAction.new(
-            "syntax-help", self.split, "show-sidebar"))
+        for name in ("syntax-help", "page-layout"):
+            action = Gio.SimpleAction.new_stateful(
+                name, None, GLib.Variant.new_boolean(False))
+            action.connect("activate", self._toggle_sidebar)
+            self.add_action(action)
 
-    def _on_help_toggled(self, split, _property) -> None:
-        (self.help.search if split.get_show_sidebar() else self.view).grab_focus()
+    def _toggle_sidebar(self, action, _parameter) -> None:
+        """Show the action's page of the sidebar, or hide the sidebar if it shows it."""
+        show = not action.get_state().get_boolean()
+        if show:
+            self.sidebar.set_visible_child_name(action.get_name())
+        if self.split.get_show_sidebar() == show:
+            self._sync_sidebar()  # from one page to the other
+        else:
+            self.split.set_show_sidebar(show)
+
+    def _sync_sidebar(self, *_args) -> None:
+        shown = (self.sidebar.get_visible_child_name()
+                 if self.split.get_show_sidebar() else None)
+        for name in ("syntax-help", "page-layout"):
+            self.lookup_action(name).set_state(GLib.Variant.new_boolean(name == shown))
+        if shown == "syntax-help":
+            self.help.search.grab_focus()
+        elif shown == "page-layout":
+            self.page_layout.focus()
+        else:
+            self.view.grab_focus()
 
     # --- State ------------------------------------------------------------
 
@@ -290,6 +324,18 @@ class Window(Adw.ApplicationWindow):
         dialog.add_response("close", _("_Close"))
         dialog.present(self)
 
+    # --- Page layout ------------------------------------------------------
+
+    def _change_page_layout(self, setting: str, value) -> None:
+        edits = page_layout.changes(self.text, setting, value)
+        self.buffer.begin_user_action()  # one step to undo
+        for edit in reversed(edits):  # so that the earlier offsets stay valid
+            self.buffer.delete(self.buffer.get_iter_at_offset(edit.start),
+                               self.buffer.get_iter_at_offset(edit.end))
+            self.buffer.insert(self.buffer.get_iter_at_offset(edit.start), edit.text)
+        self.buffer.end_user_action()
+        self.page_layout.update(page_layout.read(self.text))
+
     # --- Engraving --------------------------------------------------------
 
     def _on_changed(self, *_args) -> None:
@@ -322,6 +368,7 @@ class Window(Adw.ApplicationWindow):
 
     def render(self) -> bool:
         self._stop_timer()
+        self.page_layout.update(page_layout.read(self.text))
         missing = Engraver.missing_program()
         if missing:
             name = {"lilypond": "LilyPond", "bubblewrap": "Bubblewrap"}[missing]

@@ -1,0 +1,80 @@
+"""The page layout sidebar: settings that are written into the score's code."""
+
+from collections.abc import Callable
+
+from gi.repository import Adw, Gtk
+
+from .i18n import _
+from .page_layout import LANDSCAPE, PORTRAIT, PageLayout
+
+
+class _ChoiceRow(Adw.ComboRow):
+    """A row that offers a list of values, each with its label."""
+
+    def __init__(self, title: str, choices: list[tuple[object, str]],
+                 changed: Callable[[object], None], **properties):
+        super().__init__(title=title, **properties)
+        self._choices = choices
+        self._values: list = []
+        self._changed = changed
+        self._updating = False
+        self.show(choices[0][0])
+        self.connect("notify::selected", self._on_selected)
+
+    def show(self, value) -> None:
+        """Select a value without reporting it as a change."""
+        self._updating = True
+        choices = self._choices
+        values = [choice for choice, _label in choices]
+        if values != self._values:
+            self._values = values
+            self.set_model(Gtk.StringList.new([label for _value, label in choices]))
+        self.set_selected(values.index(value))
+        self._updating = False
+
+    def _on_selected(self, *_args) -> None:
+        if not self._updating:
+            self._changed(self._values[self.get_selected()])
+
+
+class PageLayoutPanel(Gtk.Box):
+    """Shows the settings in the code, and calls `change` with a setting and its value."""
+
+    def __init__(self, change: Callable[[str, object], None]):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self._rows = {
+            "orientation": _ChoiceRow(
+                _("Orientation"),
+                [(PORTRAIT, _("Portrait")), (LANDSCAPE, _("Landscape"))],
+                lambda value: change("orientation", value)),
+        }
+        self._group = Adw.PreferencesGroup(
+            title=_("Page Layout"),
+            description=_("These settings are part of the score’s code."))
+        for row in self._rows.values():
+            self._group.add(row)
+        self._unreadable = Gtk.Label(
+            label=_("The code has an unmatched bracket or quote. "
+                    "Correct it to change the page layout."),
+            wrap=True, xalign=0, visible=False)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
+                          margin_top=12, margin_bottom=12,
+                          margin_start=12, margin_end=12)
+        content.append(self._unreadable)
+        content.append(self._group)
+        self.append(Gtk.ScrolledWindow(
+            child=content, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER))
+
+    def update(self, layout: PageLayout | None) -> None:
+        self._unreadable.set_visible(layout is None)
+        self._group.set_sensitive(layout is not None)
+        if layout is None:
+            return
+        orientation = self._rows["orientation"]
+        orientation.set_sensitive(layout.orientation is not None)
+        orientation.set_subtitle(
+            "" if layout.orientation else _("The code sets a paper size of its own"))
+        orientation.show(layout.orientation or PORTRAIT)
+
+    def focus(self) -> None:
+        self._rows["orientation"].grab_focus()
