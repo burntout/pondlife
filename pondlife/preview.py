@@ -99,6 +99,7 @@ class ScorePreview(Gtk.ScrolledWindow):
         self._links: list[list[Link]] = []  # for each page
         self._widgets: list[_Page] = []
         self._zoom: float | None = None  # None means fit to width
+        self._pinch_zoom = 1.0  # when the current pinch began
         self._update_id = 0
         self._box = Gtk.Box(
             orientation=Gtk.Orientation.VERTICAL,
@@ -121,6 +122,10 @@ class ScorePreview(Gtk.ScrolledWindow):
         )
         scroll.connect("scroll", self._on_scroll)
         self.add_controller(scroll)
+        pinch = Gtk.GestureZoom(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        pinch.connect("begin", self._on_pinch_begin)
+        pinch.connect("scale-changed", self._on_pinch)
+        self.add_controller(pinch)
 
     @property
     def page_count(self) -> int:
@@ -194,8 +199,33 @@ class ScorePreview(Gtk.ScrolledWindow):
                 x + link.right * zoom, y + link.bottom * zoom)
 
     def zoom_by(self, factor: float) -> None:
-        self._zoom = min(MAX_ZOOM, max(MIN_ZOOM, self.zoom * factor))
+        self._set_zoom(self.zoom * factor)
+
+    def _set_zoom(self, zoom: float) -> None:
+        self._zoom = min(MAX_ZOOM, max(MIN_ZOOM, zoom))
         self._update()
+
+    def _on_pinch_begin(self, _gesture, _sequence) -> None:
+        self._pinch_zoom = self.zoom
+
+    def _on_pinch(self, gesture, scale: float) -> None:
+        found, x, y = gesture.get_bounding_box_center()
+        if found:
+            self._zoom_around(self._pinch_zoom * scale, x, y)
+
+    def _zoom_around(self, zoom: float, x: float, y: float) -> None:
+        """Change the zoom, but keep the music at this point of the view in place."""
+        before = self.zoom
+        self._set_zoom(zoom)
+        for adjustment, point in ((self.get_hadjustment(), x),
+                                  (self.get_vadjustment(), y)):
+            place = adjustment.get_value() + point - MARGIN
+            value = place * self.zoom / before + MARGIN - point
+            # The new size is not known until the next layout, which also corrects
+            # this one. The old size could cut the new position short.
+            adjustment.set_upper(max(adjustment.get_upper(),
+                                     value + adjustment.get_page_size()))
+            adjustment.set_value(value)
 
     def zoom_fit(self) -> None:
         self._zoom = None
