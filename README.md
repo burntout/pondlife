@@ -48,6 +48,10 @@ with chord names, repeat endings and a coda. It needs no other files:
   comes from an included file is not highlighted; PondLife names the file instead.
   Stems and bar lines are not linked to code, and for unusual syntax the highlight
   can start in the right place but be too short or too long.
+- With the keyboard, press Ctrl+Tab in the code to move to the score. Left and Right then
+  move between symbols in the order of the code, Up and Down move to the symbol above
+  or below, and Enter goes to the symbol's code. A screen reader reads out the code and
+  line number of each symbol.
 - Select code to highlight its symbols in the score, which scrolls to them if none is
   in view. A symbol counts even if only part of its code is selected, and music that is
   written once but played twice is highlighted in both places. To highlight the music
