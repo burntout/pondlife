@@ -2,6 +2,12 @@
 
 A GNOME (GTK 4, libadwaita) editor for LilyPond files with a live score preview.
 
+![The code of a melody beside its score. Two selected bars are highlighted in both.](docs/screenshots/editing.png)
+
+The syntax help (F1) lists the major LilyPond syntax, with examples to copy:
+
+![A search for “repeat” in the syntax help, beside the code and the score.](docs/screenshots/syntax-help.png)
+
 ## Install
 
 Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
@@ -85,3 +91,9 @@ bugs in the Linux kernel, or in the PDF library that displays the result.
 
     python3 -m pytest             # needs python3-pytest
     packaging/build-deb.sh        # writes dist/
+
+For each release, after changing the version, retake the screenshots. A test fails until
+this is done. To show a new feature, add a scene to the script. It needs `xvfb` and
+`xauth`:
+
+    xvfb-run -a -s "-screen 0 2600x1800x24" packaging/take-screenshots.py
