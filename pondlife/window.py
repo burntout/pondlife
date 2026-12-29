@@ -11,6 +11,7 @@ from .links import Link
 from .preview import ScorePreview
 from .printing import ScorePrint
 from .selection import SymbolIndex
+from .shortcuts import shortcuts_window
 from .snapshot import Snapshot
 from .spans import offset_of, symbol_span
 from .syntax_help import SyntaxHelp
@@ -95,6 +96,7 @@ class Window(Adw.ApplicationWindow):
         menu.append_section(None, section)
         section = Gio.Menu()
         section.append("_Syntax Help", "win.syntax-help")
+        section.append("_Keyboard Shortcuts", "win.show-help-overlay")
         section.append("_About PondLife", "app.about")
         menu.append_section(None, section)
         header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", primary=True,
@@ -222,6 +224,7 @@ class Window(Adw.ApplicationWindow):
             "visible-child-name", self.lookup_action("print"), "enabled",
             GObject.BindingFlags.SYNC_CREATE,
             lambda _binding, name: name == "score")
+        self.set_help_overlay(shortcuts_window())  # adds win.show-help-overlay
         self.add_action(Gio.PropertyAction.new(
             "syntax-help", self.split, "show-sidebar"))
 

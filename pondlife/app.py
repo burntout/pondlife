@@ -15,6 +15,7 @@ ACCELS = {
     "win.save-as": ["<Control><Shift>s"],
     "win.print": ["<Control>p"],
     "win.syntax-help": ["F1", "F9"],
+    "win.show-help-overlay": ["<Control>question"],
     "win.render": ["F5", "<Control>r"],
     "win.zoom-in": ["<Control>plus", "<Control>equal", "<Control>KP_Add"],
     "win.zoom-out": ["<Control>minus", "<Control>KP_Subtract"],
