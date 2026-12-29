@@ -6,7 +6,7 @@ A GNOME (GTK 4, libadwaita) editor for LilyPond files with a live score preview.
 
 Needs Debian 13 (trixie) or later: GTK 4.12 and libadwaita 1.5 are the minimum.
 
-    sudo apt install ./pondlife_0.1.0_all.deb
+    sudo apt install ./pondlife_0.2.0_all.deb
 
 `apt` also installs LilyPond and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
@@ -27,6 +27,8 @@ application grid, or run `pondlife file.ly`.
   you have unsaved edits.
 - Relative `\include` paths resolve from the open file's folder. Press F5 after
   changing an included file.
+- Press F1 for a list of the major LilyPond syntax, with an example of each,
+  and type to search it. The button beside an example copies it.
 
 **Opening a file runs it.** LilyPond files can contain Scheme code that has full
 access to your account, and LilyPond 2.24 has no safe mode. Do not open files from
@@ -36,6 +38,7 @@ sources you do not trust.
 | --- | --- |
 | Ctrl+N, Ctrl+O | New window, open |
 | Ctrl+S, Ctrl+Shift+S | Save, save as |
+| F1 | Show or hide the syntax help |
 | F5 | Refresh the score |
 | Ctrl+plus, Ctrl+minus, Ctrl+0 | Zoom in, zoom out, fit width |
 

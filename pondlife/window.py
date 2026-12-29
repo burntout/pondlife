@@ -5,6 +5,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource, Pango
 from .diagnostics import Diagnostic
 from .engraver import Engraver, Result
 from .preview import ScorePreview
+from .syntax_help import SyntaxHelp
 
 RENDER_DELAY_MS = 500
 UNTITLED = "Untitled.ly"
@@ -24,7 +25,8 @@ def _button(icon: str, tooltip: str, action: str) -> Gtk.Button:
 
 class Window(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, default_width=1200, default_height=800)
+        super().__init__(application=app, default_width=1200, default_height=800,
+                         width_request=600, height_request=300)
         self.source_file = GtkSource.File()
         self._timer = 0
         self._monitor = None
@@ -65,12 +67,16 @@ class Window(Adw.ApplicationWindow):
         section.append("_Refresh Score", "win.render")
         menu.append_section(None, section)
         section = Gio.Menu()
+        section.append("_Syntax Help", "win.syntax-help")
         section.append("_About PondLife", "app.about")
         menu.append_section(None, section)
         header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", primary=True,
                                        tooltip_text="Main Menu", menu_model=menu))
         header.pack_end(Gtk.Button(label="Save", action_name="win.save",
                                    tooltip_text="Save"))
+        header.pack_end(Gtk.ToggleButton(
+            icon_name="help-browser-symbolic", tooltip_text="Syntax Help",
+            action_name="win.syntax-help"))
         self.spinner = Gtk.Spinner(tooltip_text="Engraving")
         header.pack_end(self.spinner)
 
@@ -82,7 +88,18 @@ class Window(Adw.ApplicationWindow):
                           shrink_end_child=False,
                           start_child=self._build_editor(),
                           end_child=self._build_preview())
-        toolbar_view = Adw.ToolbarView(content=paned)
+        self.help = SyntaxHelp()
+        self.split = Adw.OverlaySplitView(
+            content=paned, sidebar=self.help, show_sidebar=False,
+            sidebar_position=Gtk.PackType.END, max_sidebar_width=360)
+        self.split.connect("notify::show-sidebar", self._on_help_toggled)
+        # A narrow window has no room for a third column, so the help then
+        # covers part of the score.
+        narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 960sp"))
+        narrow.add_setter(self.split, "collapsed", True)
+        self.add_breakpoint(narrow)
+
+        toolbar_view = Adw.ToolbarView(content=self.split)
         toolbar_view.add_top_bar(header)
         toolbar_view.add_top_bar(self.banner)
         self.toasts = Adw.ToastOverlay(child=toolbar_view)
@@ -156,6 +173,11 @@ class Window(Adw.ApplicationWindow):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda *_, run=handler: run())
             self.add_action(action)
+        self.add_action(Gio.PropertyAction.new(
+            "syntax-help", self.split, "show-sidebar"))
+
+    def _on_help_toggled(self, split, _property) -> None:
+        (self.help.search if split.get_show_sidebar() else self.view).grab_focus()
 
     # --- State ------------------------------------------------------------
 
