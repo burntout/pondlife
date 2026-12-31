@@ -8,6 +8,11 @@ The syntax help (F1) lists the major LilyPond syntax, with examples to copy:
 
 ![A search for “repeat” in the syntax help, beside the code and the score.](docs/screenshots/syntax-help.png)
 
+While you type, a list offers the keywords that can stand at the cursor. In `\paper`, for
+example, it has no commands for music:
+
+![The list of keywords that start with “ragged”, inside a paper block.](docs/screenshots/completion.png)
+
 Find and replace (Ctrl+F, Ctrl+H) also shows each match in the score:
 
 ![A search for a note, with the match marked in the code and in the score.](docs/screenshots/find.png)
@@ -21,7 +26,7 @@ lines:
 
 Needs Debian 13 (trixie) or later: GTK 4.14 and libadwaita 1.5 are the minimum.
 
-    sudo apt install ./pondlife_0.8.0_all.deb
+    sudo apt install ./pondlife_0.9.0_all.deb
 
 `apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
@@ -29,7 +34,7 @@ application grid, or run `pondlife file.ly`.
 To install it for one user only, install the packages listed under
 [Run from source](#run-from-source), then run this from a copy of the repository:
 
-    packaging/install-user.sh pondlife_0.8.0_all.deb
+    packaging/install-user.sh pondlife_0.9.0_all.deb
 
 ## Run from source
 
@@ -52,6 +57,13 @@ with chord names, repeat endings and a coda. It needs no other files:
   listed below the editor; click one to go to its line.
 - If another program changes the open file, PondLife reloads it, or asks first if
   you have unsaved edits.
+- A list of keywords opens when you type a `\`, or the start of a name such as `title` in
+  `\header`. It has only what LilyPond accepts in the block around the cursor, and your
+  own variables from earlier in the file. Up and Down choose a keyword, Enter or Tab
+  inserts it, and Escape closes the list. Once a whole keyword is typed the list closes,
+  so that Enter starts a new line. Ctrl+Space opens the list at any time.
+- The list does not know variables from included files, nor whether a keyword fits the
+  exact spot: `\major` is offered anywhere in music, though it belongs after `\key`.
 - Click a note or another symbol in the score to highlight its code. This
   also works while the score lags behind your edits. A symbol that
   comes from an included file is not highlighted; PondLife names the file instead.
@@ -112,6 +124,7 @@ bugs in the Linux kernel, or in the PDF library that displays the result.
 | --- | --- |
 | Ctrl+N, Ctrl+O | New window, open |
 | Ctrl+S, Ctrl+Shift+S | Save, save as |
+| Ctrl+Space | List the keywords that fit at the cursor |
 | Ctrl+F, Ctrl+H | Find, find and replace |
 | Ctrl+G, Ctrl+Shift+G | Next match, previous match |
 | Ctrl+P | Print the score |
@@ -135,6 +148,12 @@ app. Messages from LilyPond itself stay in English.
 
     python3 -m pytest             # needs python3-pytest
     packaging/build-deb.sh        # writes dist/; needs gettext once there are translations
+
+The keywords for the completion are in `pondlife/data/keywords.json`. For a new version of
+LilyPond, make the file again. This tries each keyword in each block, which takes a few
+minutes:
+
+    packaging/update-keywords.py
 
 For each release, after changing the version, describe it in `data/*.metainfo.xml`, then
 retake the screenshots. A test fails until this is done. To show a new feature, add a
