@@ -9,3 +9,8 @@
 
 .overlay-controls { transition: opacity 200ms; }
 .overlay-controls.hidden { opacity: 0; }
+
+/* The names are code, so they look as they do in the editor. */
+.completion > contents { padding: 6px; }
+.completion listview { font-family: monospace; background: none; }
+.completion row { padding: 3px 9px; border-radius: 6px; }
