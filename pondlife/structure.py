@@ -12,12 +12,12 @@ _TOKEN = re.compile(
     rf"(?P<comment>%\{{.*?%\}}|%[^\n]*)|(?P<string>{_STRING})"
     r"|(?P<command>\\(?:[^\W\d_]+(?:[-_][^\W\d_]+)*|.))"
     r"|(?P<end>\#\})|(?P<scheme>[#$])|(?P<brace>[{}])", re.DOTALL)
-_SCHEME_START = re.compile(r"@?[`',]*")
-_SCHEME_TOKEN = re.compile(
+SCHEME_START = re.compile(r"@?[`',]*")
+SCHEME_TOKEN = re.compile(
     rf"{_STRING}|;[^\n]*|\#\|.*?\|\#|\#!.*?!\#|\#\\.[\w-]*"
     r"|(?P<music>\#\{)|(?P<paren>[()])",
     re.DOTALL)
-_SCHEME_ATOM = re.compile(rf"{_STRING}|\#\\.[\w-]*|[^\s(){{}}\"]*", re.DOTALL)
+SCHEME_ATOM = re.compile(rf"{_STRING}|\#\\.[\w-]*|[^\s(){{}}\"]*", re.DOTALL)
 
 
 class StructureError(ValueError):
@@ -119,14 +119,14 @@ class _Parser:
 
     def _scheme(self, position: int, parent: Block | None) -> int:
         """Return the end of the Scheme expression at `position`."""
-        position = _SCHEME_START.match(self._text, position).end()
+        position = SCHEME_START.match(self._text, position).end()
         vector = self._text.startswith("#(", position)
         if not vector and not self._text.startswith(("(", "#{"), position):
-            return _SCHEME_ATOM.match(self._text, position).end()
+            return SCHEME_ATOM.match(self._text, position).end()
         # Code in Scheme takes effect only when it runs, so it is in a block of its own.
         inside = Block("#", position, position, parent)
         depth = 0
-        while token := _SCHEME_TOKEN.search(self._text, position):
+        while token := SCHEME_TOKEN.search(self._text, position):
             position = token.end()
             if token["music"]:
                 position = self._music(position, inside, embedded=True)

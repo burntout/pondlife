@@ -24,17 +24,25 @@ os.environ.update(GDK_SCALE=str(SCALE), GSETTINGS_BACKEND="memory",
 sys.path.insert(0, str(ROOT))
 
 import pondlife.__main__  # noqa: E402, F401  (selects the library versions)
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gio, GLib, Graphene, Gtk  # noqa: E402
 from pondlife import __version__  # noqa: E402
 from pondlife.app import Application  # noqa: E402
 from pondlife.page_layout import LANDSCAPE  # noqa: E402
 
 
-def save(window, name: str) -> None:
-    paintable = Gtk.WidgetPaintable(widget=window)
+def save(window, name: str, popover=None) -> None:
     snapshot = Gtk.Snapshot()
     snapshot.scale(SCALE, SCALE)
-    paintable.snapshot(snapshot, window.get_width(), window.get_height())
+    Gtk.WidgetPaintable(widget=window).snapshot(
+        snapshot, window.get_width(), window.get_height())
+    if popover:  # it has a surface of its own
+        surface = popover.get_surface()
+        inside, outside = popover.get_surface_transform(), window.get_surface_transform()
+        snapshot.translate(Graphene.Point().init(
+            surface.get_position_x() + inside.x - outside.x,
+            surface.get_position_y() + inside.y - outside.y))
+        Gtk.WidgetPaintable(widget=popover).snapshot(
+            snapshot, popover.get_width(), popover.get_height())
     texture = window.get_renderer().render_texture(snapshot.to_node(), None)
     texture.save_to_png(str(OUTPUT / f"{name}.png"))
 
@@ -81,6 +89,20 @@ def scenes(app):
         yield 100
     yield 1000  # the pages are drawn
     save(window, "page-layout")
+
+    window.lookup_action("page-layout").activate(None)
+    code = "\\paper {\n  ragged"
+    window.buffer.set_text(EXAMPLE.read_text().replace(
+        "harmonies =", f"{code}\n}}\n\nharmonies =", 1))
+    window.buffer.place_cursor(window.buffer.get_iter_at_offset(
+        window.text.index(code) + len(code)))
+    window.view.scroll_to_mark(window.buffer.get_insert(), 0, True, 0, 0.4)
+    yield 1500
+    while window._engraving:
+        yield 100
+    window.completion.open()
+    yield 1000
+    save(window, "completion", window.completion.popover)
 
 
 def main() -> int:

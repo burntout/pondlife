@@ -25,6 +25,7 @@ GROUPS = [
     (_("Code"), [
         (_("Undo"), "<Control>z"),
         (_("Redo"), "<Control><Shift>z"),
+        (_("List the Keywords That Fit"), "<Control>space"),
         (_("Find"), "<Control>f"),
         (_("Find and Replace"), "<Control>h"),
         (_("Next Match"), "<Control>g"),
