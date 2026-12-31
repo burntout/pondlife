@@ -6,6 +6,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource, Pango
 
 from . import page_layout
 from .accessible import set_accessible_description, set_accessible_name
+from .completion_popup import CompletionPopup
 from .diagnostics import Diagnostic
 from .engraver import Engraver, Result
 from .find_bar import FindBar
@@ -176,6 +177,7 @@ class Window(Adw.ApplicationWindow):
             top_margin=6, bottom_margin=6, left_margin=6, right_margin=6,
         )
         set_accessible_name(self.view, _("LilyPond Code"))
+        self.completion = CompletionPopup(self.view)
         for severity, icon in (("error", "dialog-error-symbolic"),
                                ("warning", "dialog-warning-symbolic")):
             attributes = GtkSource.MarkAttributes(icon_name=icon)
@@ -843,6 +845,7 @@ class Window(Adw.ApplicationWindow):
             self.save(then=self.close)
 
     def _dispose(self) -> None:
+        self.completion.destroy()
         self._stop_timer()
         if self._selection_id:
             GLib.source_remove(self._selection_id)
