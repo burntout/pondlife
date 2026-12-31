@@ -22,6 +22,10 @@ msgstr ""
 msgid "Edit LilyPond files with a live score preview"
 msgstr ""
 
+#: pondlife/completion_popup.py
+msgid "Keywords"
+msgstr ""
+
 #: pondlife/engraver.py
 #, python-brace-format
 msgid "Could not start LilyPond: {reason}"
@@ -204,6 +208,10 @@ msgstr ""
 
 #: pondlife/shortcuts.py
 msgid "Redo"
+msgstr ""
+
+#: pondlife/shortcuts.py
+msgid "List the Keywords That Fit"
 msgstr ""
 
 #: pondlife/shortcuts.py
@@ -879,6 +887,11 @@ msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
 msgid ""
+"Complete keywords as you type, from those that LilyPond accepts in the block"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid ""
 "Set the page layout: orientation, staff size, lines per page and bars per "
 "line"
 msgstr ""
@@ -906,6 +919,16 @@ msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
 msgid "The page layout panel, with a landscape page and four bars per line"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "The list of keywords that fit at the cursor"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid ""
+"A list of keywords opens while you type. It has only what LilyPond accepts "
+"in the block around the cursor, and your own variables."
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
