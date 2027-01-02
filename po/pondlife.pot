@@ -1346,6 +1346,14 @@ msgid "The list of keywords that fit at the cursor"
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
+msgid "The main menu"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Open and Print are in the main menu, as well as in the header bar."
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
 msgid ""
 "The syntax help can be searched in your own words, such as “getting louder”. "
 "The best answers come first. The search works without a network."

@@ -121,8 +121,10 @@ class Window(Adw.ApplicationWindow):
         header = Adw.HeaderBar(title_widget=self.title)
         header.pack_start(_button("document-open-symbolic", _("Open"), "win.open"))
         header.pack_start(_button("document-new-symbolic", _("New Window"), "app.new"))
-        header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", primary=True,
-                                       tooltip_text=_("Main Menu"), menu_model=_main_menu()))
+        self.menu_button = Gtk.MenuButton(
+            icon_name="open-menu-symbolic", primary=True, tooltip_text=_("Main Menu"),
+            menu_model=_main_menu())
+        header.pack_end(self.menu_button)
         header.pack_end(_button("document-save-symbolic", _("Save"), "win.save"))
         header.pack_end(_button("document-print-symbolic", _("Print"), "win.print"))
         header.pack_end(Gtk.ToggleButton(
