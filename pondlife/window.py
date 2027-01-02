@@ -40,6 +40,7 @@ def _main_menu() -> Gio.Menu:
     section = Gio.Menu()
     section.append(_("_Open…"), "win.open")
     section.append(_("Save _As…"), "win.save-as")
+    section.append(_("_Print…"), "win.print")
     section.append(_("_Refresh Score"), "win.render")
     menu.append_section(None, section)
     section = Gio.Menu()

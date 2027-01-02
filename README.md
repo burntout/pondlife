@@ -82,7 +82,7 @@ with chord names, repeat endings and a coda. It needs no other files:
 - The zoom buttons appear when you move the pointer over the score, or reach them with Tab.
 - Relative `\include` paths resolve from the open file's folder. Press F5 after
   changing an included file.
-- The print button prints the score, on A4 unless you choose another paper size in
+- The print button, or Print in the main menu, prints the score, on A4 unless you choose another paper size in
   the print dialog. Pages keep their engraved size, and shrink only if the paper is
   too small. Recent edits are engraved first; if the text has an error, PondLife
   asks before it prints the score on screen.
