@@ -67,6 +67,12 @@ def scenes(app):
     yield 1000
     save(window, "editing")
 
+    window.menu_button.popup()
+    yield 1000
+    save(window, "main-menu", window.menu_button.get_popover())
+    window.menu_button.popdown()
+    yield 4000  # the zoom buttons, shown as the menu closes, hide again
+
     window.buffer.place_cursor(window.buffer.get_iter_at_offset(
         window.text.index("melody =")))
     window.find_bar.open(replace=True)

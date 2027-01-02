@@ -44,9 +44,18 @@
       <caption>The list of keywords that fit at the cursor</caption>
       <image>https://raw.githubusercontent.com/burntout/pondlife/main/docs/screenshots/completion.png</image>
     </screenshot>
+    <screenshot>
+      <caption>The main menu</caption>
+      <image>https://raw.githubusercontent.com/burntout/pondlife/main/docs/screenshots/main-menu.png</image>
+    </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.11.0" date="2027-01-02">
+      <description>
+        <p>Open and Print are in the main menu, as well as in the header bar.</p>
+      </description>
+    </release>
     <release version="0.10.0" date="2027-01-02">
       <description>
         <p>The syntax help can be searched in your own words, such as “getting louder”. The

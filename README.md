@@ -24,11 +24,15 @@ lines:
 
 ![The page layout panel beside a score on a landscape page, with four bars on each line.](docs/screenshots/page-layout.png)
 
+The main menu (F10) opens, saves and prints files, and leads to the other commands:
+
+![The main menu, open over a score, with Open, Save As and Print at the top.](docs/screenshots/main-menu.png)
+
 ## Install
 
 Needs Debian 13 (trixie) or later: GTK 4.14 and libadwaita 1.5 are the minimum.
 
-    sudo apt install ./pondlife_0.10.0_all.deb
+    sudo apt install ./pondlife_0.11.0_all.deb
 
 `apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
@@ -36,7 +40,7 @@ application grid, or run `pondlife file.ly`.
 To install it for one user only, install the packages listed under
 [Run from source](#run-from-source), then run this from a copy of the repository:
 
-    packaging/install-user.sh pondlife_0.10.0_all.deb
+    packaging/install-user.sh pondlife_0.11.0_all.deb
 
 ## Run from source
 
