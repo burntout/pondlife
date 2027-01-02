@@ -1030,11 +1030,15 @@ msgid "Copied to clipboard"
 msgstr ""
 
 #: pondlife/window.py
-msgid "No problems"
+msgid "_Open…"
 msgstr ""
 
 #: pondlife/window.py
 msgid "Save _As…"
+msgstr ""
+
+#: pondlife/window.py
+msgid "_Print…"
 msgstr ""
 
 #: pondlife/window.py
@@ -1063,6 +1067,10 @@ msgstr ""
 
 #: pondlife/window.py
 msgid "_About PondLife"
+msgstr ""
+
+#: pondlife/window.py
+msgid "No problems"
 msgstr ""
 
 #: pondlife/window.py
@@ -1335,6 +1343,14 @@ msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
 msgid "The list of keywords that fit at the cursor"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "The main menu"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid "Open and Print are in the main menu, as well as in the header bar."
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml

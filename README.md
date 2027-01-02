@@ -24,11 +24,15 @@ lines:
 
 ![The page layout panel beside a score on a landscape page, with four bars on each line.](docs/screenshots/page-layout.png)
 
+The main menu (F10) opens, saves and prints files, and leads to the other commands:
+
+![The main menu, open over a score, with Open, Save As and Print at the top.](docs/screenshots/main-menu.png)
+
 ## Install
 
 Needs Debian 13 (trixie) or later: GTK 4.14 and libadwaita 1.5 are the minimum.
 
-    sudo apt install ./pondlife_0.10.0_all.deb
+    sudo apt install ./pondlife_0.11.0_all.deb
 
 `apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
@@ -36,7 +40,7 @@ application grid, or run `pondlife file.ly`.
 To install it for one user only, install the packages listed under
 [Run from source](#run-from-source), then run this from a copy of the repository:
 
-    packaging/install-user.sh pondlife_0.10.0_all.deb
+    packaging/install-user.sh pondlife_0.11.0_all.deb
 
 ## Run from source
 
@@ -82,7 +86,7 @@ with chord names, repeat endings and a coda. It needs no other files:
 - The zoom buttons appear when you move the pointer over the score, or reach them with Tab.
 - Relative `\include` paths resolve from the open file's folder. Press F5 after
   changing an included file.
-- The print button prints the score, on A4 unless you choose another paper size in
+- The print button, or Print in the main menu, prints the score, on A4 unless you choose another paper size in
   the print dialog. Pages keep their engraved size, and shrink only if the paper is
   too small. Recent edits are engraved first; if the text has an error, PondLife
   asks before it prints the score on screen.

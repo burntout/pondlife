@@ -35,6 +35,29 @@ TEMPLATE = """\\version "2.24.0"
 """
 
 
+def _main_menu() -> Gio.Menu:
+    menu = Gio.Menu()
+    section = Gio.Menu()
+    section.append(_("_Open…"), "win.open")
+    section.append(_("Save _As…"), "win.save-as")
+    section.append(_("_Print…"), "win.print")
+    section.append(_("_Refresh Score"), "win.render")
+    menu.append_section(None, section)
+    section = Gio.Menu()
+    section.append(_("_Find…"), "win.find")
+    section.append(_("Find and R_eplace…"), "win.replace")
+    menu.append_section(None, section)
+    section = Gio.Menu()
+    section.append(_("Page _Layout"), "win.page-layout")
+    menu.append_section(None, section)
+    section = Gio.Menu()
+    section.append(_("_Syntax Help"), "win.syntax-help")
+    section.append(_("_Keyboard Shortcuts"), "win.show-help-overlay")
+    section.append(_("_About PondLife"), "app.about")
+    menu.append_section(None, section)
+    return menu
+
+
 def _button(icon: str, tooltip: str, action: str) -> Gtk.Button:
     return Gtk.Button(icon_name=icon, tooltip_text=tooltip, action_name=action)
 
@@ -98,25 +121,10 @@ class Window(Adw.ApplicationWindow):
         header = Adw.HeaderBar(title_widget=self.title)
         header.pack_start(_button("document-open-symbolic", _("Open"), "win.open"))
         header.pack_start(_button("document-new-symbolic", _("New Window"), "app.new"))
-        menu = Gio.Menu()
-        section = Gio.Menu()
-        section.append(_("Save _As…"), "win.save-as")
-        section.append(_("_Refresh Score"), "win.render")
-        menu.append_section(None, section)
-        section = Gio.Menu()
-        section.append(_("_Find…"), "win.find")
-        section.append(_("Find and R_eplace…"), "win.replace")
-        menu.append_section(None, section)
-        section = Gio.Menu()
-        section.append(_("Page _Layout"), "win.page-layout")
-        menu.append_section(None, section)
-        section = Gio.Menu()
-        section.append(_("_Syntax Help"), "win.syntax-help")
-        section.append(_("_Keyboard Shortcuts"), "win.show-help-overlay")
-        section.append(_("_About PondLife"), "app.about")
-        menu.append_section(None, section)
-        header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", primary=True,
-                                       tooltip_text=_("Main Menu"), menu_model=menu))
+        self.menu_button = Gtk.MenuButton(
+            icon_name="open-menu-symbolic", primary=True, tooltip_text=_("Main Menu"),
+            menu_model=_main_menu())
+        header.pack_end(self.menu_button)
         header.pack_end(_button("document-save-symbolic", _("Save"), "win.save"))
         header.pack_end(_button("document-print-symbolic", _("Print"), "win.print"))
         header.pack_end(Gtk.ToggleButton(
