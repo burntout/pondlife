@@ -15,3 +15,7 @@ def actions(menu):
 
 def test_the_main_menu_opens_files():
     assert "win.open" in actions(_main_menu())
+
+
+def test_the_main_menu_prints_the_score():
+    assert "win.print" in actions(_main_menu())
