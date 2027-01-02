@@ -987,14 +987,6 @@ msgid ""
 msgstr ""
 
 #: pondlife/syntax_help.py
-msgid "Search syntax"
-msgstr ""
-
-#: pondlife/syntax_help.py
-msgid "Search Syntax"
-msgstr ""
-
-#: pondlife/syntax_help.py
 msgid "Goes inside { }"
 msgstr ""
 
@@ -1003,12 +995,31 @@ msgid "Goes outside { }"
 msgstr ""
 
 #: pondlife/syntax_help.py
-msgid "No Results Found"
+msgid "Search or ask a question"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "Search Syntax"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "Search Results"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "No results found. Try other words."
 msgstr ""
 
 #: pondlife/syntax_help.py
 msgid "LilyPond Learning Manual"
 msgstr ""
+
+#: pondlife/syntax_help.py
+#, python-brace-format
+msgid "{count} result"
+msgid_plural "{count} results"
+msgstr[0] ""
+msgstr[1] ""
 
 #: pondlife/syntax_help.py
 msgid "Copy"

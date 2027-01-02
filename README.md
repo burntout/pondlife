@@ -95,8 +95,13 @@ with chord names, repeat endings and a coda. It needs no other files:
   effect; `\pageBreak` still works, and starts a new count. An upbeat does not count as a
   bar. A line runs on if a note or beam crosses the bar line where it would end. Too many
   bars run off the right edge, and LilyPond does not warn about it.
-- Press F1 for a list of the major LilyPond syntax, with an example of each,
-  and type to search it. The button beside an example copies it.
+- Press F1 for a list of the major LilyPond syntax, with an example of each. The button
+  beside an example copies it.
+- Type in the help to search it in your own words, such as “getting louder” or “how do I
+  start with an upbeat?”. The best answer is first. The search needs no network: it looks
+  for the words of the question, and other words for the same thing, in the examples of the
+  list. It cannot combine examples or find syntax that is not in the list. A question about
+  several things lists an example of each. Code such as `\partial` can be searched too.
 
 ## Sandbox
 
