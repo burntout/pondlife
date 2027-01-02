@@ -82,6 +82,18 @@ msgstr ""
 msgid "{position} of {total}"
 msgstr ""
 
+#. Translators: words that say nothing about the subject of a question, such as "how
+#. do I". The help search ignores them. Use those of your language.
+#: pondlife/help_search.py
+msgid ""
+"a about add an and any are as at be by can could create do does for from get "
+"gets getting give go goes going has have help how i if in insert into is it "
+"its like make makes making me music my need of on or play please put render "
+"score should show so some something syntax than that the their them then "
+"there these thing this to type use using want way what when where which will "
+"with would write writing you"
+msgstr ""
+
 #: pondlife/page_layout_panel.py
 msgid "Automatic"
 msgstr ""
@@ -262,8 +274,19 @@ msgstr ""
 msgid "Notes"
 msgstr ""
 
+#. Translators: this text and the others like it are not shown. Each lists,
+#. between commas, other words and phrases that a musician might search for.
+#. Use those of your language, as many as you like.
+#: pondlife/syntax.py
+msgid "pitch, pitches, letter names, melody, tune, scale, A to G"
+msgstr ""
+
 #: pondlife/syntax.py
 msgid "Sharp: add “is”. Flat: add “es”"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "accidental, semitone, black key, C sharp, F sharp, B flat, E flat"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -271,7 +294,17 @@ msgid "Double sharp, double flat"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "accidental"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Rest"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"silence, pause between notes, crotchet rest, quarter rest, quaver rest, "
+"minim rest, gap, don't play"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -279,7 +312,17 @@ msgid "Rest for a whole bar"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"whole measure rest, full bar rest, empty bar, silent bar, semibreve rest, "
+"bars of rest, multi-measure rest, tacet"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Invisible rest"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "hidden rest, spacer, skip, blank space, empty space"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -287,7 +330,17 @@ msgid "An octave higher (') or lower (,)"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"octave up, octave down, apostrophe, comma, upper, lower, raise, high note, "
+"low note, middle C"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Relative octaves: each note is the closest one to the note before it"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "octave mode, closest note, leave out octave marks, jump, leap"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -295,7 +348,17 @@ msgid "Fixed octaves: every note is in the octave that starts at c'"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "absolute octaves, absolute pitch, octave mode"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Always print an accidental, or print it in parentheses"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"courtesy accidental, cautionary accidental, reminder accidental, natural "
+"sign, brackets, force"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -303,7 +366,20 @@ msgid "Print an octave lower, with an 8va line"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"8va, 8vb, 15ma, ottava, octave sign, octave bracket, ledger lines, too high "
+"to read"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Transpose from C up to D"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"transposing instrument, change key, different key, move up, move down, "
+"concert pitch, saxophone, alto sax, tenor sax, clarinet, trumpet, shift, "
+"interval"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -315,7 +391,17 @@ msgid "Whole, half, quarter, eighth, sixteenth"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"note lengths, note values, duration, how long, longer, shorter, semibreve, "
+"minim, crotchet, quaver, semiquaver, run of quavers, 8th, 16th"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "A length applies until the next one"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "same length, same duration, repeat the duration, leave out the number"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -323,7 +409,19 @@ msgid "Dotted note"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"dot after a note, dotted crotchet, dotted quarter, dotted minim, dotted "
+"half, dotted quaver, dotted rhythm, one and a half times as long"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Tie"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"tied, tying, join two notes of the same pitch, hold over the bar line, "
+"sustain, longer note, connect"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -331,7 +429,19 @@ msgid "Triplet: three notes in the time of two"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"three in the space of two, tuplet, duplet, quintuplet, sextuplet, quaver "
+"triplet, crotchet triplet, three against two, irregular rhythm"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Beam by hand"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"beaming, join quavers, join eighth notes, group quavers, connect the tails, "
+"flags"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -339,7 +449,17 @@ msgid "Grace note"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "ornament, appoggiatura, small note before, decoration, quick note"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Grace note with a slash and a slur"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"ornament, acciaccatura, crushed note, crush, small note before, decoration, "
+"quick note"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -347,7 +467,19 @@ msgid "Pickup: a first bar one quarter note long"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"upbeat, anacrusis, incomplete bar, partial bar, partial measure, short first "
+"bar, lead-in, start before the first bar"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Bar check: warns if the bar is not full"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"measure check, check the length of a bar, too many beats, count the beats, "
+"wrong length, pipe, vertical line"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -359,7 +491,19 @@ msgid "Clef: treble, alto, tenor or bass"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"treble clef, bass clef, alto clef, tenor clef, G clef, F clef, C clef, left "
+"hand, viola, cello"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Key. Sharps and flats must still be written on the notes"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"key signature, change key, major key, scale, in G major, F major, D major, "
+"how many sharps, how many flats"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -367,7 +511,19 @@ msgid "Minor key"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"key signature, minor scale, in A minor, F minor, D minor, sad key, mode, "
+"dorian"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Time signature"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"metre, meter, beats in a bar, beats per measure, waltz, change time, 2/4, "
+"3/4, 4/4, 6/8, 12/8, 5/4, 7/8"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -375,7 +531,17 @@ msgid "Print 4/4 as numbers, not as C"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "common time, cut time, C symbol, numeric time signature"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Tempo"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"speed, metronome mark, beats per minute, bpm, how fast, faster, slower, "
+"slow, quick, allegro, andante, swing"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -387,7 +553,17 @@ msgid "Notes played together"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"chord, chords, stack, several notes at once, at the same time, simultaneous, "
+"double stop, triad, harmony"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Repeat the last chord"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "same chord again, repeated chords"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -395,7 +571,19 @@ msgid "Rolled chord"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"arpeggio, arpeggiated, spread chord, broken chord, roll, strum, wavy line"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Two voices on one staff"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"parts, polyphony, counterpoint, independent rhythms, two melodies, stems in "
+"opposite directions, melody and accompaniment, together, different rhythms "
+"at the same time, guitar bass line"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -407,7 +595,19 @@ msgid "Slur"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"slurred, legato, smooth, smoothly, curved line, curve, joined notes, connect "
+"notes, bowing, one bow, one breath"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Phrasing slur"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"phrase mark, phrase, long curved line, curve over a phrase, slur over slurs, "
+"legato"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -415,7 +615,20 @@ msgid "Staccato, tenuto, accent, marcato"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"articulation, short notes, detached, dot over a note, dot above, dot under a "
+"note, line over a note, emphasis, emphasise, emphasize, stress, hit hard, "
+"wedge"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Fermata, trill, turn, mordent"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"pause, hold, hold a note, bird's eye, ornament, ornaments, decoration, "
+"shake, squiggle, symbol above a note"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -423,7 +636,19 @@ msgid "Loudness, from \\ppp to \\fff"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"dynamics, dynamic, volume, loud, soft, quiet, quietly, piano, pianissimo, "
+"forte, fortissimo, mezzo, mezzo forte, mezzo piano, sforzando, pp, mp, mf, ff"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Get louder until \\!"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"louder, crescendo, cresc, hairpin, swell, grow, increase volume, build up, "
+"gradually louder, opening wedge"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -431,7 +656,19 @@ msgid "Get softer until the next dynamic"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"diminuendo, decrescendo, dim, decresc, hairpin, quieter, fade, fade out, "
+"decrease volume, die away, gradually softer, closing wedge"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Text above (^) or below (_)"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"words above a note, write text, instruction, annotation, label, expression "
+"mark, direction, pizz, arco, rit, ritardando, slow down"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -439,11 +676,23 @@ msgid "Italic text"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "slanted, style, font, format text, bold, expression mark, dolce"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Fingering"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "finger numbers, fingers, which finger"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Sustain pedal"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "piano pedal, ped, pedalling, damper, hold the pedal"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -455,7 +704,19 @@ msgid "Repeat"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"repeat sign, repeat marks, play again, play twice, again, loop, repeat a "
+"section, two dots"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "First and second endings"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"first time bar, second time bar, 1st ending, 2nd ending, alternative ending, "
+"different ending, volta bracket, volta"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -463,7 +724,17 @@ msgid "Write the music out several times"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"copy, duplicate, unfold, same notes again, repeated pattern, ostinato, "
+"without repeat signs"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Tremolo"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "fast repeated notes, shake, slashes on the stem, rapid repetition"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -471,7 +742,16 @@ msgid "Double bar line"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "thin double line, end of a section, two lines"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Final bar line"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"end of the piece, end bar, finish, last bar, thick line, ending, the end"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -479,11 +759,26 @@ msgid "Rehearsal mark: the next letter"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "rehearsal letter, letter in a box, letter A, section letter, marker"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Section name"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"section label, verse, chorus, bridge, intro, heading, name a section, part "
+"of a song"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Start a new line, or a new page"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"line break, page break, break, new system, next line, next page, split, wrap"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -495,7 +790,15 @@ msgid "Stems up, down, automatic"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "stem direction, flip the stem, tails, sticks, upside down"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Small notes, then normal size"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "cue notes, tiny, size of notes, smaller, bigger, larger"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -503,7 +806,17 @@ msgid "Color one note"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "colour, coloured, red, blue, highlight a note, change the look"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Leave out the time signature"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"hide, remove, no time signature, without a time signature, invisible, free "
+"time"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -515,7 +828,17 @@ msgid "One staff"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "stave, single line of music, five lines, melody line, solo, new staff"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Piano"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"grand staff, two staves, two hands, left hand, right hand, keyboard, treble "
+"and bass together, brace"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -523,11 +846,26 @@ msgid "Group of named instruments"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"ensemble, band, orchestra, quartet, duet, trio, score for several "
+"instruments, instrument name, name of the instrument, label a staff, violin, "
+"flute, cello, saxophone, several staves, bracket"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Guitar tablature"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "tab, tabs, tablature, fret, frets, strings, bass guitar"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Drums: bass drum, snare, hi-hat"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "percussion, drum kit, drum set, cymbal, drum beat, groove"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -539,11 +877,30 @@ msgid "Lyrics: -- joins syllables, __ holds the last one"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"words, song words, singing, vocals, voice, syllable, text under the notes, "
+"hyphen, melisma"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Chord names: C, A minor, G seventh, F major seventh"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"chord symbols, chords above the staff, letters above the music, guitar "
+"chords, jazz chords, chord changes, lead sheet, minor chord, seventh chord, "
+"Am, G7, Cmaj7"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Song with chord names, melody and lyrics"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"lead sheet, fake book, songbook, vocal, words and chords, whole song, "
+"complete example"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -555,7 +912,16 @@ msgid "LilyPond version, on the first line"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "version number, first line, compatibility, warning about the version"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Comment: ignored by LilyPond"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"note to myself, remark, disable a line, hide code, turn off, private note"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -563,7 +929,17 @@ msgid "Comment over several lines"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "block comment, remark, disable several lines, hide code, turn off"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Title and composer"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid ""
+"name of the piece, heading, author, subtitle, arranger, top of the page, who "
+"wrote it, header"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -571,7 +947,17 @@ msgid "Name some music, then use it. Names have letters only"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid ""
+"variable, reuse, define, store, use the same music twice, organise, "
+"organize, split into parts"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Use another file"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "include, import, separate file, several files, split the file"
 msgstr ""
 
 #: pondlife/syntax.py
@@ -579,19 +965,25 @@ msgid "English note names: s is sharp, f is flat"
 msgstr ""
 
 #: pondlife/syntax.py
+msgid "language, american names, sharp and flat spelling, fs, bf, eb"
+msgstr ""
+
+#: pondlife/syntax.py
 msgid "Paper size"
+msgstr ""
+
+#: pondlife/syntax.py
+msgid "A4, letter, page size, page format, landscape, portrait, orientation"
 msgstr ""
 
 #: pondlife/syntax.py
 msgid "Size of the music (normally 20)"
 msgstr ""
 
-#: pondlife/syntax_help.py
-msgid "Search syntax"
-msgstr ""
-
-#: pondlife/syntax_help.py
-msgid "Search Syntax"
+#: pondlife/syntax.py
+msgid ""
+"staff size, bigger, smaller, larger, scale, zoom, enlarge, shrink, font "
+"size, easier to read, large print"
 msgstr ""
 
 #: pondlife/syntax_help.py
@@ -603,12 +995,31 @@ msgid "Goes outside { }"
 msgstr ""
 
 #: pondlife/syntax_help.py
-msgid "No Results Found"
+msgid "Search or ask a question"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "Search Syntax"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "Search Results"
+msgstr ""
+
+#: pondlife/syntax_help.py
+msgid "No results found. Try other words."
 msgstr ""
 
 #: pondlife/syntax_help.py
 msgid "LilyPond Learning Manual"
 msgstr ""
+
+#: pondlife/syntax_help.py
+#, python-brace-format
+msgid "{count} result"
+msgid_plural "{count} results"
+msgstr[0] ""
+msgstr[1] ""
 
 #: pondlife/syntax_help.py
 msgid "Copy"
@@ -882,7 +1293,8 @@ msgid ""
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
-msgid "Look up the major LilyPond syntax, with examples to copy"
+msgid ""
+"Look up the major LilyPond syntax in your own words, with examples to copy"
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
@@ -910,7 +1322,7 @@ msgid "A melody beside its score, with two bars selected"
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
-msgid "The syntax help, with examples of repeats"
+msgid "The syntax help, with the answers to a question"
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
@@ -923,6 +1335,12 @@ msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
 msgid "The list of keywords that fit at the cursor"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid ""
+"The syntax help can be searched in your own words, such as “getting louder”. "
+"The best answers come first. The search works without a network."
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml

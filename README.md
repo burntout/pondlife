@@ -4,9 +4,11 @@ A GNOME (GTK 4, libadwaita) editor for LilyPond files with a live score preview.
 
 ![The code of a melody beside its score. Two selected bars are highlighted in both.](docs/screenshots/editing.png)
 
-The syntax help (F1) lists the major LilyPond syntax, with examples to copy:
+The syntax help (F1) lists the major LilyPond syntax, with examples to copy. Ask it in your
+own words:
 
-![A search for “repeat” in the syntax help, beside the code and the score.](docs/screenshots/syntax-help.png)
+![The question “How do I make it get louder?” in the syntax help, with the examples that
+answer it.](docs/screenshots/syntax-help.png)
 
 While you type, a list offers the keywords that can stand at the cursor. In `\paper`, for
 example, it has no commands for music:
@@ -26,7 +28,7 @@ lines:
 
 Needs Debian 13 (trixie) or later: GTK 4.14 and libadwaita 1.5 are the minimum.
 
-    sudo apt install ./pondlife_0.9.0_all.deb
+    sudo apt install ./pondlife_0.10.0_all.deb
 
 `apt` also installs LilyPond, Bubblewrap and the GTK libraries. Start PondLife from the
 application grid, or run `pondlife file.ly`.
@@ -34,7 +36,7 @@ application grid, or run `pondlife file.ly`.
 To install it for one user only, install the packages listed under
 [Run from source](#run-from-source), then run this from a copy of the repository:
 
-    packaging/install-user.sh pondlife_0.9.0_all.deb
+    packaging/install-user.sh pondlife_0.10.0_all.deb
 
 ## Run from source
 
@@ -95,8 +97,13 @@ with chord names, repeat endings and a coda. It needs no other files:
   effect; `\pageBreak` still works, and starts a new count. An upbeat does not count as a
   bar. A line runs on if a note or beam crosses the bar line where it would end. Too many
   bars run off the right edge, and LilyPond does not warn about it.
-- Press F1 for a list of the major LilyPond syntax, with an example of each,
-  and type to search it. The button beside an example copies it.
+- Press F1 for a list of the major LilyPond syntax, with an example of each. The button
+  beside an example copies it.
+- Type in the help to search it in your own words, such as “getting louder” or “how do I
+  start with an upbeat?”. The best answer is first. The search needs no network: it looks
+  for the words of the question, and other words for the same thing, in the examples of the
+  list. It cannot combine examples or find syntax that is not in the list. A question about
+  several things lists an example of each. Code such as `\partial` can be searched too.
 
 ## Sandbox
 
