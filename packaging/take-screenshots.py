@@ -77,7 +77,7 @@ def scenes(app):
 
     window.buffer.place_cursor(window.buffer.get_start_iter())
     window.lookup_action("syntax-help").activate(None)
-    window.help.search.set_text("repeat")  # opens the section, with its examples
+    window.help.search.set_text("How do I make it get louder?")
     yield 1500  # the sidebar slides in
     save(window, "syntax-help")
 

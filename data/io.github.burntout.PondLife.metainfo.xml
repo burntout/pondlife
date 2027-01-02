@@ -12,7 +12,7 @@
       The score is shown beside its code, and is refreshed as you type.</p>
     <ul>
       <li>Click a symbol in the score to find its code, or select code to highlight it in the score</li>
-      <li>Look up the major LilyPond syntax, with examples to copy</li>
+      <li>Look up the major LilyPond syntax in your own words, with examples to copy</li>
       <li>Complete keywords as you type, from those that LilyPond accepts in the block</li>
       <li>Set the page layout: orientation, staff size, lines per page and bars per line</li>
       <li>Print the score</li>
@@ -29,7 +29,7 @@
       <image>https://raw.githubusercontent.com/burntout/pondlife/main/docs/screenshots/editing.png</image>
     </screenshot>
     <screenshot>
-      <caption>The syntax help, with examples of repeats</caption>
+      <caption>The syntax help, with the answers to a question</caption>
       <image>https://raw.githubusercontent.com/burntout/pondlife/main/docs/screenshots/syntax-help.png</image>
     </screenshot>
     <screenshot>
@@ -47,6 +47,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.10.0" date="2027-01-02">
+      <description>
+        <p>The syntax help can be searched in your own words, such as “getting louder”. The
+          best answers come first. The search works without a network.</p>
+      </description>
+    </release>
     <release version="0.9.0" date="2026-12-31">
       <description>
         <p>A list of keywords opens while you type. It has only what LilyPond accepts in the
