@@ -1293,7 +1293,8 @@ msgid ""
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
-msgid "Look up the major LilyPond syntax, with examples to copy"
+msgid ""
+"Look up the major LilyPond syntax in your own words, with examples to copy"
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
@@ -1321,7 +1322,7 @@ msgid "A melody beside its score, with two bars selected"
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
-msgid "The syntax help, with examples of repeats"
+msgid "The syntax help, with the answers to a question"
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
@@ -1334,6 +1335,12 @@ msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
 msgid "The list of keywords that fit at the cursor"
+msgstr ""
+
+#: data/io.github.burntout.PondLife.metainfo.xml
+msgid ""
+"The syntax help can be searched in your own words, such as “getting louder”. "
+"The best answers come first. The search works without a network."
 msgstr ""
 
 #: data/io.github.burntout.PondLife.metainfo.xml
